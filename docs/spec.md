@@ -4,14 +4,14 @@ What to build and how it's designed. It turns `docs/intent.md` into requirements
 
 ## Concerns
 
-### Need your decision
+### Decided
 
-Each has a default, which the rest of this spec follows until you change it.
+All four are agreed and closed, and the rest of this spec follows them.
 
-- **C1. The brand has five colors, but there are six stages.** Raspberry is also the alert color, so using it for a stage would make healthy deals look like late ones. *Default:* the four open stages take Sea Green, Marigold, Coral and Cerulean in the brand's order, Won is Midnight, Lost is grey, and Raspberry is kept for late, overdue and delete.
-- **C2. White text on Cerulean and Raspberry is hard to read at normal sizes.** The contrast is 3.96 and 3.62 to 1, and the usual accessibility minimum (WCAG AA) is 4.5. *Default:* anywhere small white text is needed, use a darker shade of the same color (V3). The brand colors stay as they are for chart shapes and markers.
-- **C3. The reset and start-empty commands destroy real data.** One mistyped command could wipe months of work, and the MVP has no backup or export. *Default:* both commands say how many records will go and ask for a yes before doing anything. `-- --yes` skips the question for scripts.
-- **C4. The start-empty command isn't in `docs/TECH_STACK.md`.** The intent needs it, but the stack lists only `npm run seed`. *Default:* call it `npm run seed:empty`, and add it to the stack before building.
+- **C1. The brand has five colors, but there are six stages.** Raspberry is also the alert color, so using it for a stage would make healthy deals look like late ones. *Decision:* the four open stages take Sea Green, Marigold, Coral and Cerulean in the brand's order, Won is Midnight, Lost is grey, and Raspberry is kept for late, overdue and delete.
+- **C2. White text on Cerulean and Raspberry is hard to read at normal sizes.** The contrast is 3.96 and 3.62 to 1, and the usual accessibility minimum (WCAG AA) is 4.5. *Decision:* anywhere small white text is needed, use a darker shade of the same color (V3). The brand colors stay as they are for chart shapes and markers.
+- **C3. The reset and start-empty commands destroy real data.** One mistyped command could wipe months of work, and the MVP has no backup or export. *Decision:* both commands say how many records will go and ask for a yes before doing anything. `-- --yes` skips the question for scripts.
+- **C4. The start-empty command wasn't in `docs/TECH_STACK.md`.** The intent needs it, but the stack listed only `npm run seed`. *Decision:* it's called `npm run seed:empty`, and it's now in the stack.
 
 ### Worth knowing
 

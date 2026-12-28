@@ -1,6 +1,6 @@
 # Status
 
-The MVP is being built in the phases in `docs/plan.md`.
+The MVP is built and merged to `main`. It was built in the phases in `docs/plan.md`.
 
 - **Planned and designed:** `docs/intent.md`, `docs/spec.md` and `docs/plan.md` are agreed, and mockup 2, Day desk (`docs/mockups/2-day-desk.html`), is the chosen look.
 - **Phase 1, a running skeleton: done.** One command starts the app, and the sidebar, brand colors and fonts are in place.
@@ -12,18 +12,17 @@ The MVP is being built in the phases in `docs/plan.md`.
 - **Phase 7, the pipeline: done.** Deals are cards on a board with a column for each stage. Cards can be dragged or moved with the keyboard, the figures change at once, and a move that can't be saved goes back.
 - **Phase 8, the dashboard: done.** It shows this month's sales, revenue and deals won over 12 months, the sales funnel, the open pipeline by stage, follow-ups that one click marks done, and recent activity.
 - **Phase 9, the finish: done.** With 500 organizations, contacts and deals and 5,000 activities, every screen, search and card drop is within the limits in the spec. Every screen and form passes automated accessibility checks and works from the keyboard. A fresh copy was started with the one command and used from start to finish in a real browser.
-- **Next:** finish the required changes below, then merge. Nobody has tried the app with a real screen reader yet.
+- **Merged: done.** The whole MVP was merged to `main` on Dec 28, 2026, with the changes from the review below.
+- **Still to do:** nobody has tried the app with a real screen reader yet.
 
-## Review: changes required before merging
+## Review before merging
 
-Reviewed on Dec 28, 2026 against `docs/review.md`: this branch compared with `main`, including the work that isn't committed yet. Style points are left out. The first two are fixed, and the last two are still to do.
+Reviewed on Dec 28, 2026 against `docs/review.md`. Style points are left out. All four points are closed.
 
 1. **Fixed. Security: other websites on this computer could read, change and delete records.** Vite allowed any page on a `localhost` or `127.0.0.1` address to call the app, and to download the database file, which breaks X1 in the spec. It's now switched off in `frontend/vite.config.ts`, and a browser test checks that another website is refused.
 2. **Fixed. Bug: a typing mistake in a picker was lost, and could remove the link.** Text that isn't a choice now stays in the field with a message, and the form isn't saved. Escape in a picker also removed the link, and now closes the form. The tests cover the organization and main contact pickers.
-3. **Merge: 169 files in `community_contributions/` would be deleted.** They're on `main` but missing from this folder, and removing them isn't part of the spec or the plan.
-   - Change: run `git restore community_contributions` before committing, unless they were removed on purpose.
-4. **Merge: the app isn't in the branch yet.** Only the planning and design documents are committed. The code, tests, `package.json`, lock files and `docs/review.md` are not.
-   - Change: commit them after 3, and check with `git status` that nothing is left out.
+3. **Closed. Merge: 169 files in `community_contributions/` would be deleted.** They were removed on purpose, in a commit of their own (`8671176`).
+4. **Fixed. Merge: the app wasn't in the branch yet.** The code, tests, `package.json`, lock files and `docs/review.md` are now committed (`5148f90`).
 
 ## Running it
 

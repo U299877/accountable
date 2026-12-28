@@ -1,8 +1,8 @@
 # Status
 
-The MVP is built and merged to `main`. It was built in the phases in `docs/plan.md`.
+The MVP is built and merged to `main`. It was built in the phases in `docs/changes/mvp/plan.md`. `docs/spec.md` describes the product as it stands.
 
-- **Planned and designed:** `docs/intent.md`, `docs/spec.md` and `docs/plan.md` are agreed, and mockup 2, Day desk (`docs/mockups/2-day-desk.html`), is the chosen look.
+- **Planned and designed:** the intent, the spec and the plan are agreed, and mockup 2, Day desk (`docs/mockups/2-day-desk.html`), is the chosen look.
 - **Phase 1, a running skeleton: done.** One command starts the app, and the sidebar, brand colors and fonts are in place.
 - **Phase 2, data and rules: done.** The app makes and updates its database tables when it starts. The rules for stage changes, card order, late deals, expected revenue, the funnel and deleting are built and tested. Nothing on screen uses them yet, so the app looks the same as after Phase 1.
 - **Phase 3, the API and sample data: done.** Every address in the spec works, with its input checks and error messages. A new database is filled with sample data the first time the app starts, and two commands replace or remove every record.
@@ -13,6 +13,7 @@ The MVP is built and merged to `main`. It was built in the phases in `docs/plan.
 - **Phase 8, the dashboard: done.** It shows this month's sales, revenue and deals won over 12 months, the sales funnel, the open pipeline by stage, follow-ups that one click marks done, and recent activity.
 - **Phase 9, the finish: done.** With 500 organizations, contacts and deals and 5,000 activities, every screen, search and card drop is within the limits in the spec. Every screen and form passes automated accessibility checks and works from the keyboard. A fresh copy was started with the one command and used from start to finish in a real browser.
 - **Merged: done.** The whole MVP was merged to `main` on Dec 28, 2026, with the changes from the review below.
+- **Docs reorganized: done.** The MVP's intent and plan are in `docs/changes/mvp/`, and each later change gets a folder of its own. The spec now covers the whole product, checked against the code.
 - **Still to do:** nobody has tried the app with a real screen reader yet.
 
 ## Review before merging

@@ -23,9 +23,9 @@ All four are agreed and closed, and the rest of this spec follows them.
 
 ### Gaps in the intent, filled here
 
-Tell me if any of these is wrong:
+All six are agreed:
 
-- The usual probabilities are New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%. Won and Lost are fixed and can't be edited.
+- The usual probabilities are New 5%, Qualified 15%, Proposal 35%, Negotiation 60%, Won 100% and Lost 0%. Won and Lost are fixed and can't be edited. The mockups were made before this was decided, so they show higher ones.
 - An open deal counts in the funnel up to the stage it's in now, even if it was once further on. The funnel covers all deals, whatever their dates.
 - Automatic stage entries can't be edited or deleted, because they're the deal's history.
 - A won or lost deal must have a close date, and it can't be in the future. Otherwise its revenue would be missing from the monthly charts, or in the wrong month.
@@ -156,7 +156,7 @@ The browser loads the React app from Vite at `http://localhost:5173`. Vite passe
 |---|---|
 | Routes | The API's addresses, inputs and outputs. No business rules. |
 | Services | The rules in this spec. One function handles every stage change. |
-| Queries | SQLAlchemy Core statements. No raw SQL. |
+| Queries | SQLAlchemy Core statements. No raw SQL, except the `PRAGMA` commands that set up the SQLite connection, such as switching on foreign keys. |
 | Clock | One source of today's date, which tests can set. |
 | Sample data | What S2 to S4 describe. |
 

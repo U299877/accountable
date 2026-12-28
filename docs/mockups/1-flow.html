@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Mockup 1: Flow</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Flow: navigation on top, and the sales funnel as one wide shape across the page */
+body { padding: 20px 32px 40px; }
+header { display: flex; align-items: center; gap: 28px; margin-bottom: 30px; }
+.brand { font-weight: 700; font-size: 20px; letter-spacing: -.03em; }
+nav { display: flex; gap: 4px; background: #fff; border-radius: 14px; padding: 5px; }
+nav a { padding: 8px 16px; border-radius: 10px; font-weight: 500; } nav svg { display: none; }
+nav a:hover { background: #F0F4F5; } nav a[aria-current] { background: #073B4C; color: #fff; }
+header button { margin-left: auto; }
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 24px; }
+.intro h1 { font: 400 42px/1.08 'Instrument Serif', serif; letter-spacing: -.01em; max-width: 12em; }
+.keys { display: flex; gap: 40px; } .keys b { display: block; font-size: 25px; font-weight: 500; } .keys span { font-size: 14px; color: #4A6B78; }
+.hero { padding: 26px 28px 28px; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 20px 0 14px; }
+.steps b { display: block; font-size: 21px; font-weight: 500; } .steps strong { font-weight: 600; } .steps span { font-size: 13.5px; color: #4A6B78; }
+.g { display: grid; gap: 18px; margin-top: 18px; } .g2 { grid-template-columns: 1.45fr 1fr; } .g3 { grid-template-columns: 1fr 1.1fr 1.1fr; }
+.panel h2 { margin-bottom: 14px; }
+.pipes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; height: 540px; align-items: end; }
+.pipe { display: flex; flex-direction: column; justify-content: end; height: 100%; font-size: 13px; } .pipe .num { font-weight: 600; font-size: 13px; }
+.pipe .tube { border-radius: 10px; display: flex; align-items: end; overflow: hidden; margin: 6px 0 8px; } .pipe .tube i { width: 100%; }
+.pipe small { font-size: 12.5px; color: #4A6B78; }
+.key { font-size: 13px; color: #4A6B78; margin: -8px 0 14px; }
+/* Pipeline */
+.top { display: flex; align-items: end; gap: 44px; margin-bottom: 22px; } .top h1 { font-size: 32px; line-height: 1; margin-right: auto; }
+.top .fig b { display: block; font-size: 25px; font-weight: 500; line-height: 1.2; } .top .fig span { font-size: 14px; color: #4A6B78; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(180px, 1fr)); gap: 14px; height: calc(100vh - 222px); min-height: 480px; }
+.col { display: flex; flex-direction: column; min-height: 0; border-radius: 14px; } .col.over { background: #E2EAEC; }
+.col .head { display: grid; grid-template-columns: 1fr auto; padding: 0 4px 12px; }
+.pill { display: flex; align-items: center; gap: 8px; font-weight: 600; } .pill i { width: 12px; height: 12px; border-radius: 4px; }
+.col .sums { grid-column: 1 / -1; font-size: 13px; color: #4A6B78; } .col .sums b { color: #073B4C; font-size: 17px; font-weight: 500; display: block; }
+.cards { gap: 10px; }
+</style></head><body>
+<header><a class="brand" href="#dashboard">Accountable</a><nav aria-label="Sections"></nav><button>Add deal</button></header>
+<main data-view="dashboard">
+  <section class="intro"><h1 id="hello"></h1><div class="keys" id="keys"></div></section>
+  <section class="panel hero"><h2>How far deals get</h2><div class="steps" id="steps"></div><div id="flow"></div></section>
+  <div class="g g2"><section class="panel"><h2>Revenue won by month</h2><div id="line"></div></section><section class="panel"><h2>Deals won by month</h2><div id="bars"></div></section></div>
+  <div class="g g3"><section class="panel"><h2>Open pipeline by stage</h2><p class="key">Full height is value. The solid part is expected revenue.</p><div class="pipes" id="pipes"></div></section>
+    <section class="panel"><h2>Follow-ups</h2><ul id="follow"></ul><button class="link">See all 9</button></section>
+    <section class="panel"><h2>Recent activity</h2><ul id="act"></ul></section></div>
+</main>
+<main data-view="pipeline" hidden><section class="top" id="top"></section><section class="board" id="board"></section></main>
+<script src="shared.js"></script>
+<script>
+$('nav').innerHTML = navLinks();
+$('#follow').innerHTML = followUps.slice(0, 8).map(followItem).join(''); $('#act').innerHTML = activity.map(activityItem).join('');
+$('#hello').textContent = 'Two follow-ups are overdue and two are due today.';
+function flow(el, f) {
+  const W = el.clientWidth, H = 250, w = W / 5, h = f.map(s => Math.max(10, s.value / f[0].value * H));
+  el.innerHTML = `<svg width="${W}" height="${H}">` + f.map((s, i) => {
+    const a = i * w, b = a + w - (i < 4 ? 3 : 0), m = a + w * .5, n = h[i + 1] ?? h[i], c = H / 2, t = y => c - y / 2, d = y => c + y / 2, k = (b - m) / 2;
+    return `<path ${tipAttrs(`${s.stage}: ${plural(s.count, 'deal')} worth ${money(s.value)} got this far`)} fill="${COLOR[s.stage]}" d="M${a},${t(h[i])}H${m}C${m + k},${t(h[i])} ${b - k},${t(n)} ${b},${t(n)}V${d(n)}C${b - k},${d(n)} ${m + k},${d(h[i])} ${m},${d(h[i])}H${a}Z"/>`;
+  }).join('') + '</svg>';
+}
+start(view => {
+  const f = figures();
+  if (view === 'dashboard') {
+    $('#keys').innerHTML = [[money(f.thisMonth.revenue), 'Won this month'], [f.thisMonth.count, 'Deals won this month'], [money(f.open.value), 'Open pipeline'], [money(f.open.expected), 'Expected revenue']].map(([v, l]) => `<div><b class="num">${v}</b><span>${l}</span></div>`).join('');
+    $('#steps').innerHTML = f.funnel.map(s => `<div><strong>${s.stage}</strong><b class="num">${money(s.value)}</b><span>${plural(s.count, 'deal')}</span></div>`).join('');
+    flow($('#flow'), f.funnel); lineChart($('#line'), { fill: '#06D6A0' }); barChart($('#bars'));
+    const max = Math.max(...f.stages.map(s => s.value));
+    $('#pipes').innerHTML = f.stages.map(s => `<div class="pipe" ${tipAttrs(`${s.stage}: ${money(s.value)}, ${money(s.expected)} expected`)}><span class="num">${money(s.value)}</span><div class="tube" style="background:${PALE[s.stage]};height:${s.value / max * 445}px"><i style="background:${COLOR[s.stage]};height:${s.expected / s.value * 100}%"></i></div><strong>${s.stage}</strong><small class="num">${money(s.expected)}</small></div>`).join('');
+  } else {
+    $('#top').innerHTML = `<h1>Pipeline</h1><div class="fig"><b class="num">${money(f.open.value)}</b><span>Open value, ${plural(f.open.count, 'deal')}</span></div><div class="fig"><b class="num">${money(f.open.expected)}</b><span>Expected revenue</span></div>`;
+    $('#board').innerHTML = STAGES.map(s => { const c = inStage(s), closed = !OPEN.includes(s); return `<section class="col" data-stage="${s}" aria-label="${s}"><div class="head"><span class="pill"><i style="background:${COLOR[s]}"></i>${s} <span class="quiet num">${c.length}</span></span><button class="icon" aria-label="Add a deal at ${s}">+</button><div class="sums"><b class="num">${money(sum(c, d => d.value))}</b>${closed ? `${money(sum(c, expected))} expected, last 90 days` : `${money(sum(c, expected))} expected`}</div></div><div class="cards">${c.map(cardHtml).join('')}</div></section>`; }).join('');
+  }
+});
+</script></body></html>

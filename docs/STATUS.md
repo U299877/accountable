@@ -1,1 +1,1 @@
-The intent in `docs/intent.md` has been reviewed and clarified. The requirements and design are written in `docs/spec.md`, and its concerns C1 to C4 are decided. Building has not yet started.
+The intent in `docs/intent.md` has been reviewed and clarified. The requirements and design are written in `docs/spec.md`, and its concerns C1 to C4 are decided. Three mockups of the dashboard and pipeline are in `docs/mockups/`, and mockup 2, Day desk (`2-day-desk.html`), is the chosen one. Building has not yet started.

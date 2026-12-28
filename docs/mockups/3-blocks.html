@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Mockup 3: Blocks</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Blocks: the open pipeline as four big blocks of color, and the same colors fill the board */
+body { display: grid; grid-template-columns: 104px 1fr; min-height: 100vh; }
+aside.side { padding: 24px 0 24px 14px; position: sticky; top: 0; height: 100vh; }
+nav { display: grid; gap: 6px; } nav a { display: grid; justify-items: center; gap: 4px; padding: 11px 2px; border-radius: 14px; font-size: 12px; font-weight: 500; color: #4A6B78; }
+nav a:hover { background: #E2EAEC; } nav a[aria-current] { background: #fff; color: #073B4C; font-weight: 600; }
+main { padding: 26px 30px 36px; min-width: 0; }
+.title { display: flex; justify-content: space-between; align-items: start; gap: 30px; margin-bottom: 26px; }
+.brand { font-weight: 700; font-size: 20px; letter-spacing: -.03em; }
+.say { font-size: 50px; line-height: 1.06; font-weight: 600; letter-spacing: -.035em; margin-top: 14px; } .say .num { font-weight: 500; letter-spacing: -.07em; }
+.mek { display: flex; gap: 4px; } .mek > div { min-width: 0; } .mek .lab { padding: 0 8px 10px 2px; } .mek .lab strong { font-size: 16px; font-weight: 600; } .mek .lab b { display: block; font-size: 22px; font-weight: 500; line-height: 1.3; } .mek .lab span { font-size: 13.5px; color: #4A6B78; }
+.blk { height: 250px; display: flex; align-items: end; overflow: hidden; } .blk i { width: 100%; } .mek > div:first-child .blk { border-radius: 22px 0 0 22px; } .mek > div:last-child .blk { border-radius: 0 22px 22px 0; }
+.key { font-size: 13.5px; color: #4A6B78; margin: 12px 2px 0; }
+.g { display: grid; gap: 18px; margin-top: 26px; grid-template-columns: 1.5fr 1fr; } .g + .g { margin-top: 18px; grid-template-columns: 1.1fr 1fr 1fr; }
+.kp { display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px; } .kp b { font-size: 34px; font-weight: 500; line-height: 1; letter-spacing: -.05em; } .kp span { display: block; text-align: right; font-size: 13.5px; color: #4A6B78; margin-top: 4px; }
+.g + .g h2 { margin-bottom: 14px; }
+.stairs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; height: 590px; align-items: end; font-size: 12.5px; } .stairs i { display: block; border-radius: 6px 6px 0 0; margin: 5px 0 8px; } .stairs .num { font-weight: 600; font-size: 13px; } .stairs strong { font-weight: 600; display: block; } .stairs small { font-size: 12.5px; color: #4A6B78; }
+/* Pipeline */
+.ph { display: flex; align-items: end; justify-content: space-between; margin-bottom: 20px; } .ph .say { font-size: 34px; margin-top: 8px; }
+[data-view=pipeline] { padding-right: 20px; padding-bottom: 20px; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(180px, 1fr)); gap: 8px; height: calc(100vh - 158px); min-height: 480px; }
+.col { border-radius: 18px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; } .col.over { box-shadow: 0 0 0 3px #073B4C; }
+.head { padding: 14px 14px 13px 16px; } .head .t { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15.5px; } .head button { color: inherit; }
+.head b { display: block; font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.05em; } .head .e { font-size: 13px; } .head small { font-size: 12.5px; font-weight: 400; }
+.cards { gap: 8px; padding: 8px; }
+.card { border-radius: 12px; } .card.late .tag { background: #C22A50; color: #fff; }
+</style></head><body>
+<aside class="side"><nav aria-label="Sections"></nav></aside>
+<main data-view="dashboard">
+  <div class="title"><div><span class="brand">Accountable</span><h1 class="say" id="say"></h1></div><button>Add deal</button></div>
+  <section aria-label="Open pipeline by stage"><div class="mek" id="mek"></div><p class="key">Open pipeline by stage. A wider block holds more value. The solid part is expected revenue.</p></section>
+  <div class="g"><section class="panel"><div class="kp"><h2>Revenue won by month</h2><div><b class="num" id="rev"></b><span>Won this month</span></div></div><div id="line"></div></section><section class="panel"><div class="kp"><h2>Deals won by month</h2><div><b class="num" id="cnt" style="display:block;text-align:right"></b><span>Deals won this month</span></div></div><div id="bars"></div></section></div>
+  <div class="g"><section class="panel"><h2>Sales funnel</h2><div class="stairs" id="stairs"></div></section><section class="panel"><h2>Follow-ups</h2><ul id="follow"></ul><button class="link">See all 9</button></section><section class="panel"><h2>Recent activity</h2><ul id="act"></ul></section></div>
+</main>
+<main data-view="pipeline" hidden><div class="ph"><div><span class="brand">Accountable</span><h1 class="say" id="top"></h1></div><button>Add deal</button></div><section class="board" id="board"></section></main>
+<script src="shared.js"></script>
+<script>
+$('nav').innerHTML = navLinks(); $('#follow').innerHTML = followUps.slice(0, 8).map(followItem).join(''); $('#act').innerHTML = activity.map(activityItem).join('');
+// Headers use the darker Cerulean so their small white text is readable
+const HEAD = { ...COLOR, Negotiation: '#0B6A8A', Lost: '#CBD6DA' }, INK = { Negotiation: '#fff', Won: '#fff' };
+start(view => {
+  const f = figures();
+  if (view === 'dashboard') {
+    $('#say').innerHTML = `<span class="num">${money(f.open.value)}</span> open pipeline,<br><span class="num">${money(f.open.expected)}</span> expected revenue`;
+    $('#mek').innerHTML = f.stages.map(s => `<div style="flex:${s.value} 1 0" ${tipAttrs(`${s.stage}: ${money(s.value)}, ${money(s.expected)} expected`)}><div class="lab"><strong>${s.stage}</strong><b class="num">${money(s.value)}</b><span>${money(s.expected)} expected</span></div><div class="blk" style="background:${PALE[s.stage]}"><i style="background:${COLOR[s.stage]};height:${s.expected / s.value * 100}%"></i></div></div>`).join('');
+    $('#rev').textContent = money(f.thisMonth.revenue); $('#cnt').textContent = f.thisMonth.count;
+    lineChart($('#line'), { height: 230, color: '#073B4C', labels: [] }); barChart($('#bars'), { height: 230, color: '#A9BCC3', now: '#073B4C' });
+    $('#stairs').innerHTML = f.funnel.map(s => `<div ${tipAttrs(`${s.stage}: ${plural(s.count, 'deal')} worth ${money(s.value)} got this far`)}><span class="num">${shortMoney(s.value)}</span><i style="background:${COLOR[s.stage]};height:${s.value / f.funnel[0].value * 500}px"></i><strong>${s.stage}</strong><small>${plural(s.count, 'deal')}</small></div>`).join('');
+  } else {
+    $('#top').innerHTML = `<span class="num">${money(f.open.value)}</span> open value, <span class="num">${money(f.open.expected)}</span> expected`;
+    $('#board').innerHTML = STAGES.map(s => { const c = inStage(s); return `<section class="col" data-stage="${s}" aria-label="${s}" style="background:${PALE[s]}"><div class="head" style="background:${HEAD[s]};color:${INK[s] || '#073B4C'}"><div class="t"><span>${s} <span class="num">${c.length}</span>${OPEN.includes(s) ? '' : ' <small>last 90 days</small>'}</span><button class="icon" aria-label="Add a deal at ${s}">+</button></div><b class="num">${money(sum(c, d => d.value))}</b><span class="e">${money(sum(c, expected))} expected</span></div><div class="cards">${c.map(cardHtml).join('')}</div></section>`; }).join('');
+  }
+});
+</script></body></html>

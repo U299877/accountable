@@ -221,7 +221,11 @@ Errors have one shape: a plain-English message and, for bad input, the field it'
 
 ## Visual design
 
-This sets the rules. The layout of each screen is settled by the mockup chosen next.
+The chosen mockup is 2, Day desk: `docs/mockups/2-day-desk.html`, with a screenshot of each screen beside it. Build the dashboard and pipeline to match it, and give the other screens the same look. If it differs from this spec, the spec is right.
+
+- **Navigation:** a Midnight sidebar on the left, with an icon and a name for each section, and the current one in Sea Green.
+- **Dashboard:** the key figures and the revenue line come first, with follow-ups beside them, grouped as overdue, today and coming up. Deals won by month and the sales funnel are below the line, then the open pipeline by stage, then recent activity.
+- **Pipeline:** white columns with cards in the page color. A bar at the top of each column compares its value with the largest column's.
 
 - **V1. Fonts:** Instrument Sans for headings and body, and JetBrains Mono for money, percentages, counts and dates in tables, so columns line up. Instrument Serif appears only as an accent, such as one line at the top of the dashboard.
 - **V2. Surfaces:** page background `#F0F4F5`, with white rounded panels and no outline. No border along a single edge of a panel or across the top of the page. Form fields do have an outline (`#7D929B`), because they need to be visible on white.

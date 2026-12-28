@@ -6,7 +6,7 @@
       "args": [
         "@playwright/mcp@latest",
         "--browser",
-        "msedge"
+        "chromium"
       ],
       "env": {}
     }

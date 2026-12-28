@@ -43,31 +43,31 @@ How to build what `docs/spec.md` describes, to match mockup 2 (`docs/mockups/2-d
 
 Each phase ends with `npm test` passing, the new screens checked in a real browser, `docs/STATUS.md` updated and a local commit. Then the build stops, so you can try it before the next phase. Nothing is pushed.
 
-**Phase 1: A running skeleton.** Both servers start with `npm run dev`, and the browser shows the sidebar and a page that reads `/api/health`. All three kinds of test run from `npm test`, against their own database and ports.
+**Phase 1 (done): A running skeleton.** Both servers start with `npm run dev`, and the browser shows the sidebar and a page that reads `/api/health`. All three kinds of test run from `npm test`, against their own database and ports.
 *Covers S1, S6, X1, G1, V1 to V3. The visual rules V1 to V11 apply to every screen from here on, and Phase 9 checks them all.*
 
-**Phase 2: Data and rules.** Tables, migrations, the clock, and the services for stage changes, deleting, late deals, card order and the funnel. No screens. This comes early because every screen depends on it.
+**Phase 2 (done): Data and rules.** Tables, migrations, the clock, and the services for stage changes, deleting, late deals, card order and the funnel. No screens. This comes early because every screen depends on it.
 *Covers D1 to D9, A6, the sums behind H5, and the data design.*
 
-**Phase 3: API and sample data.** Every address in the spec, its input checks and errors, the sample data, `npm run seed` and `npm run seed:empty`.
+**Phase 3 (done): API and sample data.** Every address in the spec, its input checks and errors, the sample data, `npm run seed` and `npm run seed:empty`.
 *Covers S2 to S4, F4 to F6, X2, X4.*
 
-**Phase 4: Organizations, start to finish.** One section complete: search, sort, pages, add, edit and delete, with empty states and error messages. It's the simplest record, so it's the place to get the shared table, form and dialogs right.
+**Phase 4 (done): Organizations, start to finish.** One section complete: search, sort, pages, add, edit and delete, with empty states and error messages. It's the simplest record, so it's the place to get the shared table, form and dialogs right.
 *Covers T1 to T4, F1, F2, F4, F5, F7, F8 and G2 to G5, for organizations.*
 
-**Phase 5: Contacts and Deals.** The same parts reused, plus the status filter, pickers, money, dates and late labels.
+**Phase 5 (done): Contacts and Deals.** The same parts reused, plus the status filter, pickers, money, dates and late labels.
 *Covers T5, T6, F3, F6, G7, G8, and everything in Phase 4 for contacts and deals.*
 
-**Phase 6: Record pages and timelines.** The three record pages, opened from the names in the tables, and logging, editing, finishing and deleting activities.
+**Phase 6 (done): Record pages and timelines.** The three record pages, opened from the names in the tables, and logging, editing, finishing and deleting activities.
 *Covers R1 to R4, A1 to A5, G6, X3.*
 
-**Phase 7: Pipeline.** The board to match the mockup: dragging, keyboard moves, instant figures, undo on failure, and adding in a column.
+**Phase 7 (done): Pipeline.** The board to match the mockup: dragging, keyboard moves, instant figures, undo on failure, and adding in a column.
 *Covers P1 to P8.*
 
-**Phase 8: Dashboard.** Key figures, the line, bar, pipeline and funnel charts, follow-ups and recent activity, to match the mockup.
+**Phase 8 (done): Dashboard.** Key figures, the line, bar, pipeline and funnel charts, follow-ups and recent activity, to match the mockup.
 *Covers H1 to H8.*
 
-**Phase 9: Finish.** Speed with the full numbers in S5, keyboard and screen reader checks, widths from 1024 to 1920, every screen when empty, a comparison with the mockup, and a full run by hand.
+**Phase 9 (done): Finish.** Speed with the full numbers in S5, keyboard and screen reader checks, widths from 1024 to 1920, every screen when empty, a comparison with the mockup, and a full run by hand.
 *Covers S5, a final check of V1 to V11, and success criterion 8.*
 
 ## Risks

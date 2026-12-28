@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource/instrument-serif';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* The brand's fonts and colors, from the brand skill and V1 to V3 in docs/spec.md.
+   For each color: "-dark" is for small text or behind white text, "-pale" is for label backgrounds. */
+@theme {
+  --font-sans: 'Instrument Sans Variable', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+
+  --color-page: #f0f4f5;
+  --color-midnight: #073b4c;
+  --color-mist: #cdd8db;
+  --color-quiet: #4a6b78;
+  --color-field: #7d929b;
+  --color-hairline: #e3eaec;
+
+  --color-green: #06d6a0;
+  --color-green-dark: #04785a;
+  --color-green-pale: #ddf8f0;
+  --color-marigold: #ffc145;
+  --color-marigold-dark: #8a5a00;
+  --color-marigold-pale: #fff3da;
+  --color-coral: #f78c6b;
+  --color-coral-dark: #a8452a;
+  --color-coral-pale: #feebe5;
+  --color-cerulean: #118ab2;
+  --color-cerulean-dark: #0b6a8a;
+  --color-cerulean-pale: #ddeff5;
+  --color-raspberry: #ef476f;
+  --color-raspberry-dark: #c22a50;
+  --color-raspberry-pale: #fde4ea;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-midnight);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-cerulean-dark);
+    outline-offset: 2px;
+  }
+
+  aside :focus-visible {
+    outline-color: var(--color-marigold);
+  }
+}
+
+@layer components {
+  /* Money, percentages, counts and dates in tables, so columns line up */
+  .figures {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--color-field);
+    background: white;
+    padding: 9px 12px;
+  }
+
+  .field::placeholder {
+    color: var(--color-quiet);
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-raspberry-dark);
+  }
+
+  .field:focus-visible {
+    outline-offset: 0;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(7 59 76 / 0.45);
+  }
+
+  .dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: calc(100% - 48px);
+    max-height: calc(100vh - 48px);
+    translate: -50% -50%;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: white;
+    padding: 28px;
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    accent-color: var(--color-green-dark);
+  }
+
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #c3d0d5 transparent;
+  }
+
+  /* Where a dragged card will land */
+  .board-card[data-dnd-placeholder] {
+    border-radius: 12px;
+    background: var(--color-cerulean-pale);
+    outline: 2px dashed var(--color-cerulean-dark);
+    outline-offset: -2px;
+    box-shadow: none;
+    visibility: visible !important;
+  }
+
+  .board-card[data-dnd-placeholder] > * {
+    visibility: hidden;
+  }
+
+  .popup {
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 8px 28px rgb(7 59 76 / 0.22);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .overlay {
+      animation: appear 0.12s ease-out;
+    }
+
+    .dialog {
+      animation: appear 0.12s ease-out, settle 0.12s ease-out;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(8px);
+  }
+}

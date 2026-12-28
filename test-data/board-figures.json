@@ -1,0 +1,56 @@
+{
+  "about": "Example deals on the pipeline board and their correct totals, worked out by hand. The backend and frontend tests both use them. Nothing here is rounded: that happens only when a total is shown.",
+  "examples": [
+    {
+      "name": "no deals",
+      "deals": [],
+      "columns": {},
+      "open": { "count": 0, "value_cents": 0, "expected_cents": 0 }
+    },
+    {
+      "name": "one deal in every stage, where Won and Lost don't count as open",
+      "deals": [
+        { "stage": "new", "value_cents": 1000000, "probability": 5 },
+        { "stage": "qualified", "value_cents": 2000000, "probability": 15 },
+        { "stage": "proposal", "value_cents": 3000000, "probability": 35 },
+        { "stage": "negotiation", "value_cents": 4000000, "probability": 60 },
+        { "stage": "won", "value_cents": 5000000, "probability": 100 },
+        { "stage": "lost", "value_cents": 6000000, "probability": 0 }
+      ],
+      "columns": {
+        "new": { "count": 1, "value_cents": 1000000, "expected_cents": 50000 },
+        "qualified": { "count": 1, "value_cents": 2000000, "expected_cents": 300000 },
+        "proposal": { "count": 1, "value_cents": 3000000, "expected_cents": 1050000 },
+        "negotiation": { "count": 1, "value_cents": 4000000, "expected_cents": 2400000 },
+        "won": { "count": 1, "value_cents": 5000000, "expected_cents": 5000000 },
+        "lost": { "count": 1, "value_cents": 6000000, "expected_cents": 0 }
+      },
+      "open": { "count": 4, "value_cents": 10000000, "expected_cents": 3800000 }
+    },
+    {
+      "name": "cents, and parts of a cent that only add up if they aren't rounded first",
+      "deals": [
+        { "stage": "new", "value_cents": 1, "probability": 5 },
+        { "stage": "new", "value_cents": 9, "probability": 5 },
+        { "stage": "proposal", "value_cents": 1999, "probability": 33 },
+        { "stage": "proposal", "value_cents": 3675050, "probability": 35 }
+      ],
+      "columns": {
+        "new": { "count": 2, "value_cents": 10, "expected_cents": 0.5 },
+        "proposal": { "count": 2, "value_cents": 3677049, "expected_cents": 1286927.17 }
+      },
+      "open": { "count": 4, "value_cents": 3677059, "expected_cents": 1286927.67 }
+    },
+    {
+      "name": "the largest value and a deal worth nothing",
+      "deals": [
+        { "stage": "negotiation", "value_cents": 99999999999, "probability": 60 },
+        { "stage": "negotiation", "value_cents": 0, "probability": 100 }
+      ],
+      "columns": {
+        "negotiation": { "count": 2, "value_cents": 99999999999, "expected_cents": 59999999999.4 }
+      },
+      "open": { "count": 2, "value_cents": 99999999999, "expected_cents": 59999999999.4 }
+    }
+  ]
+}

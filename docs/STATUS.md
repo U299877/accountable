@@ -16,6 +16,7 @@ The MVP is built and merged to `main`. It was built in the phases in `docs/chang
 - **Docs reorganized: done.** The MVP's intent and plan are in `docs/changes/mvp/`, and each later change gets a folder of its own. The spec now covers the whole product, checked against the code.
 - **Coding standards: done.** They are in `docs/STANDARDS.md`. `AGENTS.md` points to them, and reviews check changes against them.
 - **Checks and hooks: done.** `npm run check` runs the formatting, lint, complexity, type and secrets checks and every test. Hooks run parts of it before each commit and when the coding agent finishes a turn. `.github/workflows/ci.yml` runs it on every push, but hasn't run on GitHub yet.
+- **Planned for later: dark mode.** The intent and the plan are in `docs/changes/dark-mode/`. None of it is built yet.
 - **Still to do:** nobody has tried the app with a real screen reader yet.
 
 ## Review before merging

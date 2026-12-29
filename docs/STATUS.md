@@ -14,6 +14,7 @@ The MVP is built and merged to `main`. It was built in the phases in `docs/chang
 - **Phase 9, the finish: done.** With 500 organizations, contacts and deals and 5,000 activities, every screen, search and card drop is within the limits in the spec. Every screen and form passes automated accessibility checks and works from the keyboard. A fresh copy was started with the one command and used from start to finish in a real browser.
 - **Merged: done.** The whole MVP was merged to `main` on Dec 28, 2026, with the changes from the review below.
 - **Docs reorganized: done.** The MVP's intent and plan are in `docs/changes/mvp/`, and each later change gets a folder of its own. The spec now covers the whole product, checked against the code.
+- **Coding standards: done.** They are in `docs/standards.md`. `AGENTS.md` points to them, and reviews check changes against them.
 - **Still to do:** nobody has tried the app with a real screen reader yet.
 
 ## Review before merging

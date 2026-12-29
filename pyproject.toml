@@ -19,10 +19,15 @@ pythonpath = ["backend"]
 
 [dependency-groups]
 dev = [
+    "black>=26.12.0",
     "httpx2>=2.18.3",
+    "isort>=9.0.2",
     "pytest>=9.2.0",
 ]
 
 [tool.alembic]
 script_location = "%(here)s/backend/migrations"
 prepend_sys_path = ["%(here)s/backend"]
+
+[tool.isort]
+profile = "black"

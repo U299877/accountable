@@ -8,6 +8,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands: the prob
 
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/standards.md`: the coding standards. Read it before writing or changing code
 - `docs/review.md`: how changes are reviewed
 - `docs/mockups/`: the design mockups. Mockup 2, Day desk (`2-day-desk.html`), is the chosen look
 - `docs/changes/<branch name>/`: one folder for each change, named after its branch, with its `intent.md` (what the change is for) and `plan.md` (the order of work and the tests)

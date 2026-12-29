@@ -2,8 +2,6 @@
 
 from datetime import UTC, datetime
 
-from app import clock
-from app.stages import CLOSED_STAGES, OPEN_STAGES, Stage
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -20,6 +18,9 @@ from sqlalchemy import (
     TypeDecorator,
     false,
 )
+
+from app import clock
+from app.stages import CLOSED_STAGES, OPEN_STAGES, Stage
 
 CONTACT_STATUSES = ("lead", "qualified", "customer")
 ACTIVITY_TYPES = ("note", "call", "email", "stage_change")

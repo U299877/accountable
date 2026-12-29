@@ -28,7 +28,9 @@ const FULL: Dashboard = {
   won_this_month: months(2)[11],
   won_by_month: months(2),
   open: { count: 3, value_cents: 9_000_000, expected_cents: 1_234_567.5 },
-  open_by_stage: EMPTY.open_by_stage.map((stage, index) => (index ? stage : { ...stage, count: 3, value_cents: 9_000_000, expected_cents: 1_234_567.5 })),
+  open_by_stage: EMPTY.open_by_stage.map((stage, index) =>
+    index ? stage : { ...stage, count: 3, value_cents: 9_000_000, expected_cents: 1_234_567.5 },
+  ),
   funnel: EMPTY.funnel.map((step, index) => ({ ...step, count: 5 - index, value_cents: (5 - index) * 100_050 })),
 };
 
@@ -61,27 +63,35 @@ test('the key figures and every chart have their figures in words', async () => 
   openApp('/');
   expect(await screen.findByText('Monday, December 28, 2026')).toBeVisible();
   const figure = (name: string) => screen.getByText(name).nextElementSibling?.textContent;
-  expect([figure('Won this month'), figure('Deals won this month'), figure('Open pipeline'), figure('Expected revenue')]).toEqual([
-    '$20,001',
-    '2',
-    '$90,000',
-    '$12,346',
-  ]);
+  expect([
+    figure('Won this month'),
+    figure('Deals won this month'),
+    figure('Open pipeline'),
+    figure('Expected revenue'),
+  ]).toEqual(['$20,001', '2', '$90,000', '$12,346']);
   for (const name of ['Revenue won by month', 'Deals won by month']) {
     const table = screen.getByRole('table', { name });
     expect(within(table).getAllByRole('row')).toHaveLength(13);
     expect(within(table).getByRole('row', { name: 'December 2026 2 $20,001' })).toBeInTheDocument();
   }
   const funnel = (await panel('Sales funnel')).getAllByRole('listitem').map((row) => row.textContent);
-  expect(funnel).toEqual(['New$5,0035 deals', 'Qualified$4,0024 deals', 'Proposal$3,0023 deals', 'Negotiation$2,0012 deals', 'Won$1,0011 deal']);
-  expect((await panel('Open pipeline by stage')).getAllByRole('listitem')[0]).toHaveTextContent('New3 deals$90,000value$12,346expected');
+  expect(funnel).toEqual([
+    'New$5,0035 deals',
+    'Qualified$4,0024 deals',
+    'Proposal$3,0023 deals',
+    'Negotiation$2,0012 deals',
+    'Won$1,0011 deal',
+  ]);
+  expect((await panel('Open pipeline by stage')).getAllByRole('listitem')[0]).toHaveTextContent(
+    'New3 deals$90,000value$12,346expected',
+  );
 });
 
 test('a bar shows its exact figures on keyboard focus', async () => {
   serve(FULL);
   openApp('/');
   const rows = (await panel('Sales funnel')).getAllByRole('listitem');
-  rows[4].focus();
+  within(rows[4]).getByRole('button').focus();
   await userEvent.tab({ shift: true });
   await userEvent.tab();
   expect(await screen.findByText('1 deal worth $1,000.50 got as far as Won')).toBeVisible();
@@ -111,7 +121,10 @@ test('follow-ups are grouped, say when they are due, and the rest can be seen', 
   serve({ ...FULL, follow_ups: TASKS });
   openApp('/');
   const tasks = await panel('Follow-ups');
-  expect((await panel('Overdue')).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Task 1Refit6 days overdue', 'Task 2Ada1 day overdue']);
+  expect((await panel('Overdue')).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    'Task 1Refit6 days overdue',
+    'Task 2Ada1 day overdue',
+  ]);
   expect(tasks.getByRole('link', { name: 'Refit' })).toHaveAttribute('href', '/deals/7');
   expect(tasks.getAllByRole('link', { name: 'Ada' })[0]).toHaveAttribute('href', '/contacts/1');
   expect((await panel('Today')).getByText('Due today')).toBeVisible();

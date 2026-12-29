@@ -8,7 +8,15 @@ export const TICK = { fontSize: 12, fill: 'var(--color-quiet)' };
 const TIP = 'rounded-lg bg-midnight px-3 py-2 text-[13px] text-white';
 
 /** What a chart says about a month, on hover or with the arrow keys. */
-export function MonthTip({ active, payload, show }: { active?: boolean; payload?: readonly { payload?: Month }[]; show: 'value' | 'count' }) {
+export function MonthTip({
+  active,
+  payload,
+  show,
+}: {
+  active?: boolean;
+  payload?: readonly { payload?: Month }[];
+  show: 'value' | 'count';
+}) {
   const month = payload?.[0]?.payload;
   if (!active || !month) return null;
   const value = <span className="font-mono text-sm font-medium">{formatTotal(month.value_cents)}</span>;
@@ -54,14 +62,18 @@ export function MonthTable({ caption, months }: { caption: string; months: Month
 /** A row of a bar chart, with its exact figures on hover and keyboard focus. */
 export function TipRow({ tip, className, children }: { tip: ReactNode; className: string; children: ReactNode }) {
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger render={<li tabIndex={0} className={`rounded-md ${className}`} />}>{children}</Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Positioner sideOffset={6} className="z-20">
-          <Tooltip.Popup className={TIP}>{tip}</Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    <li>
+      <Tooltip.Root>
+        <Tooltip.Trigger className={`w-full cursor-default rounded-md text-left ${className}`}>
+          {children}
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner sideOffset={6} className="z-20">
+            <Tooltip.Popup className={TIP}>{tip}</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </li>
   );
 }
 

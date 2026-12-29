@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { Entry } from '../../api/activities';
 import { send } from '../../api/client';
@@ -28,11 +28,16 @@ export function FollowUps({ entries, today }: { entries: Entry[]; today: string 
   const heading = useRef<HTMLHeadingElement>(null);
   // Those marked done on screen, until the saved list arrives without them
   const [done, setDone] = useState<number[]>([]);
-  useEffect(() => setDone((ids) => ids.filter((id) => entries.some((entry) => entry.id === id))), [entries]);
+  const [listed, setListed] = useState(entries);
+  if (listed !== entries) {
+    setListed(entries);
+    setDone(done.filter((id) => entries.some((entry) => entry.id === id)));
+  }
   const undone = (id: number) => setDone((ids) => ids.filter((other) => other !== id));
 
   const save = useMutation({
-    mutationFn: ({ entry, done }: { entry: Entry; done: boolean }) => send<Entry>('PATCH', `/activities/${entry.id}`, { done }),
+    mutationFn: ({ entry, done }: { entry: Entry; done: boolean }) =>
+      send<Entry>('PATCH', `/activities/${entry.id}`, { done }),
     onSuccess: (_saved, change) => {
       if (!change.done) return;
       // The box goes with its row, and the focus shouldn't be lost with it
@@ -58,7 +63,9 @@ export function FollowUps({ entries, today }: { entries: Entry[]; today: string 
         Follow-ups
       </h2>
       {entries.length === 0 && (
-        <EmptyPanel>Nothing to follow up. Set a follow-up date when you log an activity on a contact or deal, and it shows here.</EmptyPanel>
+        <EmptyPanel>
+          Nothing to follow up. Set a follow-up date when you log an activity on a contact or deal, and it shows here.
+        </EmptyPanel>
       )}
       <div className="grid gap-4">
         {GROUPS.map(({ state, name, due }) => {
@@ -80,7 +87,11 @@ export function FollowUps({ entries, today }: { entries: Entry[]; today: string 
                         onChange={() => !checked && mark(entry, true)}
                       />
                       <div className="min-w-0">
-                        <p className={`line-clamp-3 font-medium wrap-anywhere ${checked ? 'text-quiet line-through' : ''}`}>{entry.description}</p>
+                        <p
+                          className={`line-clamp-3 font-medium wrap-anywhere ${checked ? 'text-quiet line-through' : ''}`}
+                        >
+                          {entry.description}
+                        </p>
                         <EntryOwner entry={entry} />
                       </div>
                       <span className={`h-fit rounded-md py-0.5 text-[13px] whitespace-nowrap ${due}`}>

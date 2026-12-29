@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 /** Text with the spaces around it removed, up to the length the backend accepts (F4, F5). */
 export const text = (label: string, limit: number) =>
-  z.string().trim().max(limit, `${label} can be up to ${limit.toLocaleString('en-US')} characters.`);
+  z
+    .string()
+    .trim()
+    .max(limit, `${label} can be up to ${limit.toLocaleString('en-US')} characters.`);
 
 export const requiredText = (label: string, limit: number) => text(label, limit).min(1, `${label} is required.`);
 
@@ -53,4 +56,7 @@ export const percentage = (label: string) =>
   z
     .string()
     .trim()
-    .refine((typed) => /^\d{1,3}$/.test(typed) && Number(typed) <= 100, `${label} must be a whole number from 0 to 100.`);
+    .refine(
+      (typed) => /^\d{1,3}$/.test(typed) && Number(typed) <= 100,
+      `${label} must be a whole number from 0 to 100.`,
+    );

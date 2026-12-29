@@ -29,7 +29,10 @@ export function DealPage() {
                 ['Value', formatMoney(deal.value_cents)],
                 ['Expected revenue', formatTotal(deal.expected_cents)],
                 ['Probability', `${deal.probability}%`],
-                [isClosed(deal.stage) ? 'Close date' : 'Expected close', deal.close_date ? formatDate(deal.close_date) : 'Not set'],
+                [
+                  isClosed(deal.stage) ? 'Close date' : 'Expected close',
+                  deal.close_date ? formatDate(deal.close_date) : 'Not set',
+                ],
               ]}
             />
             <StageButtons deal={deal} />
@@ -74,7 +77,10 @@ function StageButtons({ deal }: { deal: DealDetails }) {
 
   function moveTo(stage: Stage) {
     if (stage === deal.stage || save.isPending) return;
-    save.mutate({ stage }, { onSuccess: () => toast(`Moved to ${STAGE_NAMES[stage]}`), onError: (error) => toast(error.message) });
+    save.mutate(
+      { stage },
+      { onSuccess: () => toast(`Moved to ${STAGE_NAMES[stage]}`), onError: (error) => toast(error.message) },
+    );
   }
 
   return (

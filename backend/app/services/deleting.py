@@ -3,9 +3,10 @@
 The database itself blanks the links to a deleted record and deletes its activities.
 """
 
+from sqlalchemy import Connection
+
 from app.queries import records
 from app.tables import activities, contacts, deals, organizations
-from sqlalchemy import Connection
 
 
 def organization_links(connection: Connection, organization_id: int) -> dict[str, int]:

@@ -1,7 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { type KeyboardEvent, type ReactNode, type SubmitEvent, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { type DefaultValues, type FieldValues, FormProvider, type Path, type Resolver, useForm } from 'react-hook-form';
 import { useBlocker } from 'react-router';
 import type { z } from 'zod';
@@ -78,13 +78,6 @@ export function RecordForm<Values extends FieldValues>(props: Props<Values>) {
     }
   }
 
-  /** Enter makes a new line in a long text field, so there it's Ctrl or Cmd with Enter. */
-  function saveFromTextArea(event: KeyboardEvent<HTMLFormElement>) {
-    if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
-    event.preventDefault();
-    event.currentTarget.requestSubmit();
-  }
-
   function submit(event: SubmitEvent<HTMLFormElement>) {
     // A date that's half typed reads as blank, and would be saved as no date
     const unfinished = [...event.currentTarget.querySelectorAll('input')].find((input) => input.validity.badInput);
@@ -98,9 +91,11 @@ export function RecordForm<Values extends FieldValues>(props: Props<Values>) {
       <Dialog.Portal>
         <Dialog.Backdrop className="overlay z-20" />
         <Dialog.Popup className="dialog z-20 max-w-[540px]">
-          <Dialog.Title className="mb-5 pr-8 text-[21px] leading-tight font-semibold tracking-tight">{title}</Dialog.Title>
+          <Dialog.Title className="mb-5 pr-8 text-[21px] leading-tight font-semibold tracking-tight">
+            {title}
+          </Dialog.Title>
           <FormProvider {...form}>
-            <form noValidate onSubmit={submit} onKeyDown={saveFromTextArea}>
+            <form noValidate onSubmit={submit}>
               <div className="grid gap-4.5">{children}</div>
               {errors.root?.message && <Problem>{errors.root.message}</Problem>}
               <div className="mt-6 flex justify-end gap-2.5">

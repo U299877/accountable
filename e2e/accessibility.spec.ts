@@ -17,7 +17,10 @@ async function expectAccessible(page: Page, where: string) {
   // Fading in counts as low contrast
   await page.waitForTimeout(700);
   const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map((each) => `${each.id}: ${each.nodes[0].html}`), where).toEqual([]);
+  expect(
+    violations.map((each) => `${each.id}: ${each.nodes[0].html}`),
+    where,
+  ).toEqual([]);
 }
 const openRecord = async (page: Page, section: string, name: string) => {
   await page.goto(`/${section}?search=${encodeURIComponent(name)}`);
@@ -25,21 +28,22 @@ const openRecord = async (page: Page, section: string, name: string) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 };
 
-test('every screen passes the accessibility checks', async ({ page }) => {
-  for (const section of SECTIONS) {
+for (const section of SECTIONS) {
+  test(`${section || 'the dashboard'} passes the accessibility checks`, async ({ page }) => {
     await page.goto(`/${section}`);
     await expect(page.getByRole('main').getByRole('listitem').or(page.getByRole('row')).first()).toBeVisible();
     await expectAccessible(page, `/${section}`);
-  }
-  for (const [section, name] of RECORDS) {
+  });
+}
+
+for (const [section, name] of RECORDS) {
+  test(`a page in ${section} passes the accessibility checks`, async ({ page }) => {
     await openRecord(page, section, name);
     await expect(page.getByRole('region', { name: 'Details' })).toBeVisible();
     await expectAccessible(page, name);
-  }
-});
+  });
 
-test('every form and question passes the accessibility checks', async ({ page }) => {
-  for (const [section, name] of RECORDS) {
+  test(`editing and deleting in ${section} passes the accessibility checks`, async ({ page }) => {
     await openRecord(page, section, name);
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByRole('textbox', { name: 'Name' }).fill('');
@@ -52,8 +56,11 @@ test('every form and question passes the accessibility checks', async ({ page })
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(page.getByText(/can't be undone/)).toBeVisible();
     await expectAccessible(page, `deleting ${name}`);
-  }
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  });
+}
+
+test('logging an activity passes the accessibility checks', async ({ page }) => {
+  await openRecord(page, 'deals', 'Library furniture');
   await page.getByRole('button', { name: 'Log activity' }).click();
   await expectAccessible(page, 'logging an activity');
 });

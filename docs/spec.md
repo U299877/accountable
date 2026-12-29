@@ -283,10 +283,10 @@ The look comes from mockup 2, Day desk: `docs/mockups/2-day-desk.html`, with a s
 
 ## Testing
 
-`npm test` runs all the automated tests. They use their own ports and database, so they never touch real data.
+`npm run check` runs the formatting, lint, complexity, type and secrets checks, then all the automated tests. `npm test` runs just the types and the tests. They use their own ports and databases, so they never touch real data. Unit test coverage has to be at least 80%.
 
 - **Backend (pytest):** every rule in Deals and stages, funnel cases, month boundaries, late and overdue on the day and the day after, deletion, input checks, card order with hidden cards, security, and the seed commands.
 - **Frontend (Vitest):** formatting, sorting with blanks, search, board figures, and forms with errors.
 - **End to end (Playwright, in its own Chromium):** the main flows in every section, including refresh, starting empty, failed saves, the keyboard, automated accessibility checks and widths from 1024 to 1920. Any unexpected browser console error fails the test. `ACCOUNTABLE_BROWSER` chooses Chrome or Edge instead.
-- **Speed:** the backend and browser tests check the limits in S5 with the numbers there.
+- **Speed:** the backend and browser tests check the limits in S5 with the numbers there. They run last, on their own.
 - **By hand, before a change is called done:** someone uses every screen and action it affects in a real browser, the way a salesperson would, and checks them by eye against this spec and the brand. Passing tests is necessary, but it isn't enough.

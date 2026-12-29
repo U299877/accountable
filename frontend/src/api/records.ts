@@ -5,9 +5,11 @@ import { get, remove, send } from './client';
  * The calls every kind of record has: list, read one, save and delete.
  * `Details` is what reading one returns. Its `links` are the counts to show before a delete.
  */
-export function recordApi<Row extends { id: number; name: string }, Details extends Row & { links: object }, Input extends object>(
-  kind: string,
-) {
+export function recordApi<
+  Row extends { id: number; name: string },
+  Details extends Row & { links: object },
+  Input extends object,
+>(kind: string) {
   const details = (id: number) => ({ queryKey: [kind, id], queryFn: () => get<Details>(`/${kind}/${id}`) });
 
   return {
@@ -19,7 +21,9 @@ export function recordApi<Row extends { id: number; name: string }, Details exte
     useSave: (id?: number) =>
       useMutation({
         mutationFn: (values: Input) =>
-          id === undefined ? send<Details>('POST', `/${kind}`, values) : send<Details>('PATCH', `/${kind}/${id}`, values),
+          id === undefined
+            ? send<Details>('POST', `/${kind}`, values)
+            : send<Details>('PATCH', `/${kind}/${id}`, values),
       }),
 
     useDelete: () => useMutation({ mutationFn: (id: number) => remove(`/${kind}/${id}`), meta: { deletes: kind } }),

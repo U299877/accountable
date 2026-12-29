@@ -46,7 +46,11 @@ export function DeleteRecord<Row extends { id: number; name: string }, Links ext
       onConfirm={() => void confirm()}
       focusAfter={focusAfter}
     >
-      {links ? <p>{describe(links)} This can't be undone.</p> : !problem && <p className="text-quiet">Checking what's linked to it</p>}
+      {links ? (
+        <p>{describe(links)} This can't be undone.</p>
+      ) : (
+        !problem && <p className="text-quiet">Checking what's linked to it</p>
+      )}
       {problem && <Problem>{problem.message}</Problem>}
     </ConfirmDialog>
   );

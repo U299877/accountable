@@ -4,13 +4,14 @@ from collections import Counter
 from datetime import date, time
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import inspect, select
+
 from app import clock, seed
 from app.db import changing, make_engine
 from app.main import app
 from app.queries import records
 from app.tables import activities, contacts, deals, metadata, organizations
-from fastapi.testclient import TestClient
-from sqlalchemy import inspect, select
 from tests.conftest import TODAY
 from tests.helpers import new_deal, new_organization
 
@@ -154,9 +155,11 @@ def test_a_locked_database_is_explained(engine, monkeypatch, capsys):
     def impatient(path):
         quick = original(path)
         with quick.connect() as connection:
-            connection.connection.driver_connection.autocommit = True
-            connection.connection.driver_connection.execute("PRAGMA busy_timeout = 10")
-            connection.connection.driver_connection.autocommit = False
+            driver = connection.connection.driver_connection
+            assert driver is not None
+            driver.autocommit = True
+            driver.execute("PRAGMA busy_timeout = 10")
+            driver.autocommit = False
         return quick
 
     monkeypatch.setattr(seed, "make_engine", impatient)

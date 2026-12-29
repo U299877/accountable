@@ -51,10 +51,10 @@ export function ActivityForm({ entry, onSave, onClose }: Props) {
       action={entry ? 'Save changes' : 'Log activity'}
       schema={schema}
       start={start}
-      onSave={async ({ done: _, ...changed }, all) => {
+      onSave={async (changed, all) => {
         // Without a date there's no follow-up to be done
         const done = all.done && all.follow_up_date !== '';
-        const values = activityInput({ ...changed, ...(done !== start.done && { done }) });
+        const values = activityInput({ ...changed, done: done === start.done ? undefined : done });
         await onSave(entry ? values : { type: all.type, ...values });
         toast(entry ? 'Saved the activity' : `Logged the ${LOGGED[all.type].toLowerCase()}`);
       }}

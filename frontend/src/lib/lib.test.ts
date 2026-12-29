@@ -1,16 +1,40 @@
 import { expect, test } from 'vitest';
 import { contactDeleteMessage, dealDeleteMessage, organizationDeleteMessage } from './deleteMessages';
 import { email, parseCents, typedCents, website } from './fields';
-import { countOf, daysBetween, formatDate, formatDay, formatMonth, formatShortMoney, formatMoment, formatMoney, formatTotal, shortWebsite, today, typedMoment } from './format';
+import {
+  countOf,
+  daysBetween,
+  formatDate,
+  formatDay,
+  formatMonth,
+  formatShortMoney,
+  formatMoment,
+  formatMoney,
+  formatTotal,
+  shortWebsite,
+  today,
+  typedMoment,
+} from './format';
 import { fieldsForStage } from './stages';
 import { readSettings } from './tableSettings';
 
 test('totals are in whole dollars', () => {
-  expect([0, 1_250_000, 49, 50, 99_999_999_999].map(formatTotal)).toEqual(['$0', '$12,500', '$0', '$1', '$1,000,000,000']);
+  expect([0, 1_250_000, 49, 50, 99_999_999_999].map(formatTotal)).toEqual([
+    '$0',
+    '$12,500',
+    '$0',
+    '$1',
+    '$1,000,000,000',
+  ]);
 });
 
 test('numbers agree with their words', () => {
-  expect([0, 1, 2, 1200].map((count) => countOf(count, 'contact'))).toEqual(['0 contacts', '1 contact', '2 contacts', '1,200 contacts']);
+  expect([0, 1, 2, 1200].map((count) => countOf(count, 'contact'))).toEqual([
+    '0 contacts',
+    '1 contact',
+    '2 contacts',
+    '1,200 contacts',
+  ]);
 });
 
 test('websites are shown without their scheme', () => {
@@ -34,7 +58,11 @@ test.each([
 test("a table's settings come from its address, and nonsense is ignored", () => {
   const read = (address: string) => readSettings(new URLSearchParams(address), ['name', 'industry'], 'name');
   expect(read('')).toEqual({ search: '', sort: { id: 'name', desc: false }, page: 1 });
-  expect(read('search=bell&sort=-industry&page=3')).toEqual({ search: 'bell', sort: { id: 'industry', desc: true }, page: 3 });
+  expect(read('search=bell&sort=-industry&page=3')).toEqual({
+    search: 'bell',
+    sort: { id: 'industry', desc: true },
+    page: 3,
+  });
   for (const wrong of ['sort=secret&page=-1', 'sort=-&page=x', 'sort=&page=1.5']) expect(read(wrong)).toEqual(read(''));
 });
 
@@ -77,9 +105,12 @@ test.each([
   expect(parseCents(typedCents(cents))).toBe(cents);
 });
 
-test.each(['', '$', '.', '-5', '1,5', '12,50', '1.234', '1.', 'ten', '1e5', '1 000'])('%s is not an amount', (typed) => {
-  expect(parseCents(typed)).toBeNull();
-});
+test.each(['', '$', '.', '-5', '1,5', '12,50', '1.234', '1.', 'ten', '1e5', '1 000'])(
+  '%s is not an amount',
+  (typed) => {
+    expect(parseCents(typed)).toBeNull();
+  },
+);
 
 test.each([
   [2, 5, 'Their 2 deals will be kept, with no main contact. The 5 activities logged on them will be deleted.'],
@@ -116,11 +147,19 @@ test.each([
 });
 
 test('emails and websites are checked while typing, and can be blank', () => {
-  const accepted = (check: ReturnType<typeof email>, typed: string[]) => typed.filter((text) => check.safeParse(text).success);
+  const accepted = (check: ReturnType<typeof email>, typed: string[]) =>
+    typed.filter((text) => check.safeParse(text).success);
   const emails = ['', ' ada+crm@mail.example.co.uk ', 'ada', 'ada@example', 'a b@example.com', 'ada@.com', 'a@b@c.com'];
   expect(accepted(email(), emails)).toEqual(emails.slice(0, 2));
   const sites = ['', 'example.com', 'HTTPS://www.example.com/a?b=http://c', 'example.com:8080', 'example.com?a=1'];
-  const wrong = ['none', 'javascript:alert(1)', 'ftp://example.com', 'mailto:ada@example.com', 'ada@example.com', 'exam ple.com'];
+  const wrong = [
+    'none',
+    'javascript:alert(1)',
+    'ftp://example.com',
+    'mailto:ada@example.com',
+    'ada@example.com',
+    'exam ple.com',
+  ];
   expect(accepted(website(), [...sites, ...wrong])).toEqual(sites);
 });
 

@@ -3,9 +3,10 @@
 from collections.abc import Iterator
 from typing import Annotated
 
-from app import db
 from fastapi import Depends, Path, Request
 from sqlalchemy import Connection
+
+from app import db
 
 
 def _reading(request: Request) -> Iterator[Connection]:

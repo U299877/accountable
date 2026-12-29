@@ -20,7 +20,13 @@ const COLUMNS: Column<Contact>[] = [
     show: (row) => <RecordLink to={`/contacts/${row.id}`}>{row.name}</RecordLink>,
   },
   { id: 'job-title', heading: 'Job title', width: 'w-[15%]', searched: true, value: (row) => row.job_title },
-  { id: 'organization', heading: 'Organization', width: 'w-[16%]', searched: true, value: (row) => row.organization_name },
+  {
+    id: 'organization',
+    heading: 'Organization',
+    width: 'w-[16%]',
+    searched: true,
+    value: (row) => row.organization_name,
+  },
   { id: 'email', heading: 'Email', searched: true, value: (row) => row.email },
   { id: 'phone', heading: 'Phone', width: 'w-22 xl:w-37', searched: true, value: (row) => row.phone },
   {

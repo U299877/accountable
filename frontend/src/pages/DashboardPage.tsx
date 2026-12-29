@@ -59,15 +59,25 @@ function Content({ data }: { data: Dashboard }) {
               {anyWon ? (
                 <RevenueChart months={months} />
               ) : (
-                <EmptyPanel>Nothing won in the last 12 months. When you move a deal to Won, its value shows here.</EmptyPanel>
+                <EmptyPanel>
+                  Nothing won in the last 12 months. When you move a deal to Won, its value shows here.
+                </EmptyPanel>
               )}
             </Panel>
             <div className="grid gap-4.5 lg:grid-cols-2">
               <Panel title="Deals won by month">
-                {anyWon ? <WinsChart months={months} /> : <EmptyPanel>The deals you win are counted here, month by month.</EmptyPanel>}
+                {anyWon ? (
+                  <WinsChart months={months} />
+                ) : (
+                  <EmptyPanel>The deals you win are counted here, month by month.</EmptyPanel>
+                )}
               </Panel>
               <Panel title="Sales funnel">
-                {anyDeals ? <Funnel steps={funnel} /> : <EmptyPanel>Add a deal to see how far your sales get.</EmptyPanel>}
+                {anyDeals ? (
+                  <Funnel steps={funnel} />
+                ) : (
+                  <EmptyPanel>Add a deal to see how far your sales get.</EmptyPanel>
+                )}
               </Panel>
             </div>
           </div>
@@ -97,7 +107,9 @@ function KeyFigures({ won, open }: { won: Dashboard['won_this_month']; open: Das
     <dl className="flex flex-wrap items-end gap-x-8.5 gap-y-3">
       <div className="mr-auto flex flex-col-reverse">
         <dt className="text-sm text-quiet">Won this month</dt>
-        <dd className="font-mono text-[44px] leading-[1.1] font-medium tracking-[-0.05em] tabular-nums">{formatTotal(won.value_cents)}</dd>
+        <dd className="font-mono text-[44px] leading-[1.1] font-medium tracking-[-0.05em] tabular-nums">
+          {formatTotal(won.value_cents)}
+        </dd>
       </div>
       {others.map(([name, value]) => (
         <div key={name} className="flex flex-col-reverse">

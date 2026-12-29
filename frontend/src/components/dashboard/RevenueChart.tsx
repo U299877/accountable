@@ -60,7 +60,10 @@ export function RevenueChart({ months }: { months: Month[] }) {
               tickCount={5}
               width={56}
             />
-            <Tooltip content={<MonthTip show="value" />} cursor={{ stroke: 'var(--color-field)', strokeDasharray: '3 3' }} />
+            <Tooltip
+              content={<MonthTip show="value" />}
+              cursor={{ stroke: 'var(--color-field)', strokeDasharray: '3 3' }}
+            />
             <Area
               dataKey="value_cents"
               type="linear"

@@ -10,7 +10,12 @@ export function WinsChart({ months }: { months: Month[] }) {
     <>
       <div className="h-[226px]">
         <ResponsiveContainer>
-          <BarChart data={months} margin={{ top: 24, right: 0, bottom: 0, left: 0 }} barCategoryGap="14%" title="Deals won by month">
+          <BarChart
+            data={months}
+            margin={{ top: 24, right: 0, bottom: 0, left: 0 }}
+            barCategoryGap="14%"
+            title="Deals won by month"
+          >
             <XAxis
               dataKey="month"
               tickFormatter={(month: string) => formatMonth(month)}
@@ -27,10 +32,19 @@ export function WinsChart({ months }: { months: Month[] }) {
               maxBarSize={30}
               animationDuration={500}
               shape={(bar: { payload?: Month }) => (
-                <Rectangle {...bar} radius={[4, 4, 0, 0]} fill={bar.payload?.month === thisMonth ? 'var(--color-green)' : '#8fe9d1'} />
+                <Rectangle
+                  {...bar}
+                  radius={[4, 4, 0, 0]}
+                  fill={bar.payload?.month === thisMonth ? 'var(--color-green)' : '#8fe9d1'}
+                />
               )}
             >
-              <LabelList dataKey="count" position="top" fill="var(--color-midnight)" className="font-mono text-[13px] font-semibold" />
+              <LabelList
+                dataKey="count"
+                position="top"
+                fill="var(--color-midnight)"
+                className="font-mono text-[13px] font-semibold"
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

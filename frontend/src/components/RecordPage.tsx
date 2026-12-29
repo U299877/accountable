@@ -9,7 +9,11 @@ import { Notice } from './Notice';
 import { Page, Panel, type Section } from './Page';
 import { Button } from './ui/Button';
 
-interface Props<Row extends { id: number; name: string }, Links extends object, Details extends Row & { links: Links }> {
+interface Props<
+  Row extends { id: number; name: string },
+  Links extends object,
+  Details extends Row & { links: Links },
+> {
   section: Section;
   /** What it's called, such as "contact". */
   one: string;
@@ -23,18 +27,22 @@ interface Props<Row extends { id: number; name: string }, Links extends object, 
 }
 
 /** One record's own page, with edit and delete (R4). */
-export function RecordPage<Row extends { id: number; name: string }, Links extends object, Details extends Row & { links: Links }>(
-  props: Props<Row, Links, Details>,
-) {
+export function RecordPage<
+  Row extends { id: number; name: string },
+  Links extends object,
+  Details extends Row & { links: Links },
+>(props: Props<Row, Links, Details>) {
   const { id = '' } = useParams();
   if (!/^[1-9]\d{0,8}$/.test(id)) return <NotFoundPage section={props.section} one={props.one} />;
   // A new key for each record, so that nothing left open on one shows on the next
   return <ExistingRecord key={id} id={Number(id)} {...props} />;
 }
 
-function ExistingRecord<Row extends { id: number; name: string }, Links extends object, Details extends Row & { links: Links }>(
-  props: Props<Row, Links, Details> & { id: number },
-) {
+function ExistingRecord<
+  Row extends { id: number; name: string },
+  Links extends object,
+  Details extends Row & { links: Links },
+>(props: Props<Row, Links, Details> & { id: number }) {
   const { id, section, one, api, label, describeDelete, editForm, children } = props;
   const { data, error, refetch } = api.useOne(id);
   const [open, setOpen] = useState<'edit' | 'delete' | null>(null);

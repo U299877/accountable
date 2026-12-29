@@ -7,6 +7,8 @@ import sys
 from datetime import timedelta
 from random import Random
 
+from sqlalchemy import Connection, insert
+
 from app import clock
 from app.config import DEFAULT_DATABASE, database_path
 from app.db import changing, make_engine
@@ -14,7 +16,6 @@ from app.seed import replace_everything
 from app.services.figures import last_months
 from app.stages import CLOSED_STAGES, USUAL_PROBABILITY, Stage
 from app.tables import activities, contacts, deals, organizations
-from sqlalchemy import Connection, insert
 
 RECORDS = 500
 ACTIVITIES = 5_000

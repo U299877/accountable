@@ -2,13 +2,14 @@
 
 from typing import Any
 
+from sqlalchemy import Connection, or_, select
+
 from app import clock
 from app.errors import RecordNotFound
 from app.queries import lists, records
 from app.services import deleting, figures
 from app.stages import OPEN_STAGES, Stage
 from app.tables import activities, contacts, deals, organizations
-from sqlalchemy import Connection, or_, select
 
 Row = dict[str, Any]
 

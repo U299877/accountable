@@ -1,5 +1,11 @@
 import { CollisionPriority } from '@dnd-kit/abstract';
-import { Accessibility, type Draggable, KeyboardSensor, PointerActivationConstraints, PointerSensor } from '@dnd-kit/dom';
+import {
+  Accessibility,
+  type Draggable,
+  KeyboardSensor,
+  PointerActivationConstraints,
+  PointerSensor,
+} from '@dnd-kit/dom';
 import { isSortable } from '@dnd-kit/dom/sortable';
 import { move } from '@dnd-kit/helpers';
 import { DragDropProvider, useDroppable } from '@dnd-kit/react';
@@ -49,11 +55,14 @@ type Spoken = { operation: { source: Draggable | null } };
 
 const SPOKEN = Accessibility.configure({
   screenReaderInstructions: {
-    draggable: 'Press Space to pick up this deal, then the arrow keys to move it. Press Space again to drop it, or Escape to put it back.',
+    draggable:
+      'Press Space to pick up this deal, then the arrow keys to move it. Press Space again to drop it, or Escape to put it back.',
   },
   announcements: {
-    dragstart: ({ operation: { source } }: Spoken) => source ? `Picked up ${source.data.name} from ${place(source)}.` : undefined,
-    dragover: ({ operation: { source } }: Spoken) => source ? `${source.data.name} is over ${place(source)}.` : undefined,
+    dragstart: ({ operation: { source } }: Spoken) =>
+      source ? `Picked up ${source.data.name} from ${place(source)}.` : undefined,
+    dragover: ({ operation: { source } }: Spoken) =>
+      source ? `${source.data.name} is over ${place(source)}.` : undefined,
     dragend: ({ operation: { source }, canceled }: Spoken & { canceled: boolean }) => {
       if (!source) return undefined;
       return canceled ? `${source.data.name} was put back.` : `Dropped ${source.data.name} in ${place(source)}.`;
@@ -155,14 +164,19 @@ function BoardColumn({ column, share, closedDays, deals, draggedId, onAdd }: Col
         <div className="flex items-center justify-between gap-1">
           <h2 className="font-semibold whitespace-nowrap">
             {name} <span className="figures font-normal text-quiet">{count}</span>{' '}
-            {isClosed(stage) && <span className="text-[12px] font-normal tracking-tight text-quiet">last {closedDays} days</span>}
+            {isClosed(stage) && (
+              <span className="text-[12px] font-normal tracking-tight text-quiet">last {closedDays} days</span>
+            )}
           </h2>
           <IconButton label={`Add a deal to ${name}`} onClick={onAdd} className="-mr-1 size-7">
             <Plus size={17} aria-hidden />
           </IconButton>
         </div>
         <div aria-hidden className={`mt-1.5 mb-2 h-2.5 overflow-hidden rounded-sm ${STAGE_BARS[stage].behind}`}>
-          <div className={`h-full rounded-sm motion-safe:transition-[width] ${STAGE_BARS[stage].bar}`} style={{ width: `${share * 100}%` }} />
+          <div
+            className={`h-full rounded-sm motion-safe:transition-[width] ${STAGE_BARS[stage].bar}`}
+            style={{ width: `${share * 100}%` }}
+          />
         </div>
         <dl className="grid grid-cols-[auto_auto] justify-between text-[13px]">
           <dt className="text-quiet">Value</dt>
@@ -207,7 +221,9 @@ const Card = memo(function Card({ deal, index, stage }: { deal: Deal; index: num
     accept: 'card',
     data: { name: deal.name },
   });
-  const when = deal.close_date ? `${isClosed(deal.stage) ? 'Closed' : 'Closes'} ${formatDate(deal.close_date)}` : 'No close date';
+  const when = deal.close_date
+    ? `${isClosed(deal.stage) ? 'Closed' : 'Closes'} ${formatDate(deal.close_date)}`
+    : 'No close date';
 
   return (
     <li

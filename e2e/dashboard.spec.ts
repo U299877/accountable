@@ -13,7 +13,11 @@ interface Deal {
 }
 const dollars = (cents: number) => `$${Math.round(cents / 100).toLocaleString('en-US')}`;
 const read = async (request: APIRequestContext, path: string) => (await request.get(`/api${path}`)).json();
-const figure = (page: Page, name: string) => page.locator('dl div').filter({ has: page.locator('dt', { hasText: new RegExp(`^${name}$`) }) }).locator('dd');
+const figure = (page: Page, name: string) =>
+  page
+    .locator('dl div')
+    .filter({ has: page.locator('dt', { hasText: new RegExp(`^${name}$`) }) })
+    .locator('dd');
 
 /** Works the key figures out from the list of deals, not from the dashboard's own address. */
 async function expected(request: APIRequestContext) {
@@ -30,7 +34,8 @@ async function expected(request: APIRequestContext) {
   };
 }
 async function expectFigures(page: Page, request: APIRequestContext) {
-  for (const [name, value] of Object.entries(await expected(request))) await expect(figure(page, name)).toHaveText(value);
+  for (const [name, value] of Object.entries(await expected(request)))
+    await expect(figure(page, name)).toHaveText(value);
 }
 
 test('the figures match the data, and follow a win', async ({ page, request }) => {
@@ -45,9 +50,13 @@ test('the figures match the data, and follow a win', async ({ page, request }) =
   await page.getByRole('link', { name: 'Dashboard' }).click();
   await expect(figure(page, 'Won this month')).not.toHaveText(wonBefore!);
   await expectFigures(page, request);
-  await expect(page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first()).toContainText('Moved from Negotiation to Won');
+  await expect(page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first()).toContainText(
+    'Moved from Negotiation to Won',
+  );
   const [step] = (await read(request, '/dashboard')).funnel.slice(-1);
-  await expect(page.getByRole('region', { name: 'Sales funnel' }).getByRole('listitem').last()).toContainText(`${dollars(step.value_cents)}${step.count} deals`);
+  await expect(page.getByRole('region', { name: 'Sales funnel' }).getByRole('listitem').last()).toContainText(
+    `${dollars(step.value_cents)}${step.count} deals`,
+  );
 });
 
 test('a new follow-up shows here, and one click marks it done', async ({ page }) => {
@@ -123,7 +132,9 @@ test('the dashboard fits at every width', async ({ page }) => {
       page: document.documentElement.scrollWidth - innerWidth,
       spilling: [...document.querySelectorAll('main section')].flatMap((section) => {
         const edge = section.getBoundingClientRect().right + 0.5;
-        return [...section.querySelectorAll('li, dd, svg, .figures')].filter((part) => !part.closest('.sr-only') && part.getBoundingClientRect().right > edge).map((part) => part.textContent);
+        return [...section.querySelectorAll('li, dd, svg, .figures')]
+          .filter((part) => !part.closest('.sr-only') && part.getBoundingClientRect().right > edge)
+          .map((part) => part.textContent);
       }),
     }));
     expect(sizes, `at ${width}`).toEqual({ page: 0, spilling: [] });

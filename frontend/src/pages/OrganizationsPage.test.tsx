@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { fakeBackend, openApp, organization } from '../test-app';
 
-const ACME = organization(1, 'Acme', { industry: 'Tools', website: 'https://acme.example.com', open_value_cents: 1_250_000 });
+const ACME = organization(1, 'Acme', {
+  industry: 'Tools',
+  website: 'https://acme.example.com',
+  open_value_cents: 1_250_000,
+});
 const ZED = organization(2, 'Zed');
 const dialog = (name: string) => screen.findByRole('dialog', { name });
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
@@ -68,7 +72,8 @@ test('saving without a change closes the form and sends nothing', async () => {
 
 test('errors appear beside their fields, and what was typed is kept', async () => {
   const backend = fakeBackend({});
-  backend.fail = () => Response.json({ message: 'Enter a website like example.com.', field: 'website' }, { status: 422 });
+  backend.fail = () =>
+    Response.json({ message: 'Enter a website like example.com.', field: 'website' }, { status: 422 });
   openApp('/organizations');
   await screen.findByText('No organizations yet');
   await press('Add organization');
@@ -165,7 +170,9 @@ test('deleting says what will be kept, and starts on the safe choice', async () 
   await screen.findByText('Acme');
   await press('Delete Acme');
   const question = await screen.findByRole('alertdialog', { name: 'Delete Acme?' });
-  expect(await within(question).findByText(/Its 3 contacts and 2 deals will be kept, with no organization\./)).toBeVisible();
+  expect(
+    await within(question).findByText(/Its 3 contacts and 2 deals will be kept, with no organization\./),
+  ).toBeVisible();
   expect(within(question).getByRole('button', { name: 'Cancel' })).toHaveFocus();
   await userEvent.keyboard('{Enter}');
   await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());

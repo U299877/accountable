@@ -1,10 +1,11 @@
 """Short ways to add and read records in tests."""
 
+from sqlalchemy import select
+
 from app import clock
 from app.queries import records
 from app.services.deals import add_deal
 from app.tables import activities, contacts, deals, organizations
-from sqlalchemy import select
 
 
 def new_organization(connection, name="Acme"):

@@ -26,6 +26,20 @@ interface Props {
   onClose: () => void;
 }
 
+function startingValues({ contact, status = 'lead', organization }: Omit<Props, 'onClose'>): z.infer<typeof schema> {
+  if (!contact) {
+    return { name: '', job_title: '', organization_id: organization?.id ?? null, status, email: '', phone: '' };
+  }
+  return {
+    name: contact.name,
+    job_title: contact.job_title ?? '',
+    organization_id: contact.organization_id,
+    status: contact.status,
+    email: contact.email ?? '',
+    phone: contact.phone ?? '',
+  };
+}
+
 /** Adds a contact, or edits the one it's given. */
 export function ContactForm({ contact, status = 'lead', organization, onClose }: Props) {
   const save = contactsApi.useSave(contact?.id);
@@ -34,16 +48,11 @@ export function ContactForm({ contact, status = 'lead', organization, onClose }:
       title={contact ? 'Edit contact' : 'Add contact'}
       action={contact ? 'Save changes' : 'Add contact'}
       schema={schema}
-      start={{
-        name: contact?.name ?? '',
-        job_title: contact?.job_title ?? '',
-        organization_id: contact ? contact.organization_id : (organization?.id ?? null),
-        status: contact?.status ?? status,
-        email: contact?.email ?? '',
-        phone: contact?.phone ?? '',
-      }}
+      start={startingValues({ contact, status, organization })}
       onSave={async (changed) => {
-        const saved = await save.mutateAsync(contact ? changed : { status, organization_id: organization?.id ?? null, ...changed });
+        const saved = await save.mutateAsync(
+          contact ? changed : { status, organization_id: organization?.id ?? null, ...changed },
+        );
         toast(contact ? `Saved ${saved.name}` : `Added ${saved.name}`);
       }}
       onClose={onClose}

@@ -18,7 +18,11 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
           tip={`${countOf(count, 'deal')} worth ${formatMoney(value_cents)} got as far as ${STAGE_NAMES[stage]}`}
         >
           <span className="font-medium">{STAGE_NAMES[stage]}</span>
-          <span aria-hidden className={`block h-8.5 rounded-r-md ${STAGE_BARS[stage].bar}`} style={{ width: percent(value_cents, most) }} />
+          <span
+            aria-hidden
+            className={`block h-8.5 rounded-r-md ${STAGE_BARS[stage].bar}`}
+            style={{ width: percent(value_cents, most) }}
+          />
           <span className="pl-3">
             <span className="figures block text-[13px] font-medium">{formatTotal(value_cents)}</span>
             <span className="block text-[12.5px] text-quiet">{countOf(count, 'deal')}</span>
@@ -45,8 +49,18 @@ export function OpenStages({ stages }: { stages: (Totals & { stage: Stage })[] }
             <span className="block text-[12.5px] font-normal text-quiet">{countOf(count, 'deal')}</span>
           </span>
           <span className="grid gap-1">
-            <StageBar color={`${STAGE_BARS[stage].bar} opacity-45`} width={value_cents / most} cents={value_cents} name="value" />
-            <StageBar color={STAGE_BARS[stage].bar} width={expected_cents / most} cents={expected_cents} name="expected" />
+            <StageBar
+              color={`${STAGE_BARS[stage].bar} opacity-45`}
+              width={value_cents / most}
+              cents={value_cents}
+              name="value"
+            />
+            <StageBar
+              color={STAGE_BARS[stage].bar}
+              width={expected_cents / most}
+              cents={expected_cents}
+              name="expected"
+            />
           </span>
         </TipRow>
       ))}
@@ -58,7 +72,11 @@ function StageBar({ color, width, cents, name }: { color: string; width: number;
   return (
     <span className="flex items-center">
       {/* The longest bar leaves room for the figure beside it */}
-      <span aria-hidden className={`h-3.5 rounded-r ${color}`} style={{ width: `calc((100% - 190px) * ${width || 0})` }} />
+      <span
+        aria-hidden
+        className={`h-3.5 rounded-r ${color}`}
+        style={{ width: `calc((100% - 190px) * ${width || 0})` }}
+      />
       <span className="figures ml-2.5 text-[13px] font-medium">{formatTotal(cents)}</span>
       <span className="ml-2 text-[12.5px] text-quiet">{name}</span>
     </span>

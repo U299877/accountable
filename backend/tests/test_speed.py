@@ -4,6 +4,7 @@ from statistics import median
 from time import perf_counter
 
 import pytest
+
 from app.db import changing
 from tests.big_data import ACTIVITIES, RECORDS, fill
 

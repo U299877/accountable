@@ -9,6 +9,9 @@ from collections import defaultdict
 from datetime import UTC, date, datetime, time, timedelta
 from random import Random
 
+from sqlalchemy import Connection, Engine, Table, delete, insert
+from sqlalchemy.exc import OperationalError
+
 from app import clock, sample_data
 from app.config import database_path
 from app.db import changing, is_new, make_engine, migrate
@@ -16,8 +19,6 @@ from app.queries import records
 from app.services.figures import last_months
 from app.stages import CLOSED_STAGES, OPEN_STAGES, USUAL_PROBABILITY, Stage
 from app.tables import activities, contacts, deals, organizations
-from sqlalchemy import Connection, Engine, Table, delete, insert
-from sqlalchemy.exc import OperationalError
 
 ACTIVITIES = 200
 
@@ -193,7 +194,7 @@ class _SampleData:
 
         # Its changes of stage are spread evenly over its life so far. A closed deal's
         # last one is on its close date.
-        end = close_date if closed else self.today
+        end = close_date if closed and close_date else self.today
         gaps = len(path) - 1 if closed else len(path)
         moments = [
             self._moment(added + (end - added) * number // gaps)

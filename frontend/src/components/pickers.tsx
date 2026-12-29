@@ -16,7 +16,14 @@ export function OrganizationPicker({ of }: { of?: LinkedOrganization }) {
   const { data = [] } = organizationsApi.useAll();
   const items = data.map(({ id, name, industry }) => ({ id, label: name, detail: industry }));
   const chosen = of?.organization_id ? { id: of.organization_id, label: of.organization_name ?? '' } : undefined;
-  return <PickerField name="organization_id" label="Organization" groups={[{ label: 'Organizations', items }]} chosen={chosen} />;
+  return (
+    <PickerField
+      name="organization_id"
+      label="Organization"
+      groups={[{ label: 'Organizations', items }]}
+      chosen={chosen}
+    />
+  );
 }
 
 /** The people at an organization first, and then everyone else (F3). */
@@ -39,5 +46,7 @@ export function ContactPicker({ of }: { of?: { contact_id: number | null; contac
   const { data = [] } = contactsApi.useAll();
   const organizationId: number | null = useWatch({ name: 'organization_id' });
   const chosen = of?.contact_id ? { id: of.contact_id, label: of.contact_name ?? '' } : undefined;
-  return <PickerField name="contact_id" label="Main contact" groups={groupContacts(data, organizationId)} chosen={chosen} />;
+  return (
+    <PickerField name="contact_id" label="Main contact" groups={groupContacts(data, organizationId)} chosen={chosen} />
+  );
 }

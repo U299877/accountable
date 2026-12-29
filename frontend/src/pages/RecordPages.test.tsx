@@ -4,15 +4,33 @@ import { expect, test } from 'vitest';
 import { typedMoment } from '../lib/format';
 import { contact, deal, entry, fakeBackend, openApp, organization } from '../test-app';
 
-const ACME = organization(1, 'Acme', { website: 'https://acme.example.com', notes: '<b>Bold</b>', open_value_cents: 5_000_000 });
-const REFIT = deal(7, 'Refit', { organization_id: 1, organization_name: 'Acme', contact_id: 1, contact_name: 'Ada', late: true, close_date: '2027-03-09' });
-const ADA = contact(1, 'Ada', { organization_id: 1, organization_name: 'Acme', email: 'ada?cc=x@example.com', phone: '(206) 555-0100' });
+const ACME = organization(1, 'Acme', {
+  website: 'https://acme.example.com',
+  notes: '<b>Bold</b>',
+  open_value_cents: 5_000_000,
+});
+const REFIT = deal(7, 'Refit', {
+  organization_id: 1,
+  organization_name: 'Acme',
+  contact_id: 1,
+  contact_name: 'Ada',
+  late: true,
+  close_date: '2027-03-09',
+});
+const ADA = contact(1, 'Ada', {
+  organization_id: 1,
+  organization_name: 'Acme',
+  email: 'ada?cc=x@example.com',
+  phone: '(206) 555-0100',
+});
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }));
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
 const panel = (name: string) => within(screen.getByRole('region', { name }));
 
 test("an organization's page shows its details and links to its contacts and deals", async () => {
-  fakeBackend({ organizations: [{ ...ACME, contacts: [ADA], deals: [REFIT], won_value_cents: 1_234_550 } as typeof ACME] });
+  fakeBackend({
+    organizations: [{ ...ACME, contacts: [ADA], deals: [REFIT], won_value_cents: 1_234_550 } as typeof ACME],
+  });
   openApp('/organizations/1');
   await heading('Acme');
   expect(screen.getByText('$50,000')).toBeVisible();
@@ -55,7 +73,10 @@ test("a contact's page shows how to reach them, and their timeline says which de
   openApp('/contacts/1');
   await heading('Ada');
   // Nothing in the address can add to the email
-  expect(screen.getByRole('link', { name: 'ada?cc=x@example.com' })).toHaveAttribute('href', 'mailto:ada%3Fcc%3Dx@example.com');
+  expect(screen.getByRole('link', { name: 'ada?cc=x@example.com' })).toHaveAttribute(
+    'href',
+    'mailto:ada%3Fcc%3Dx@example.com',
+  );
   expect(screen.getByRole('link', { name: '(206) 555-0100' })).toHaveAttribute('href', 'tel:2065550100');
   expect(panel('Details').getByRole('link', { name: 'Acme' })).toHaveAttribute('href', '/organizations/1');
   await screen.findByText('Moved from New to Proposal');
@@ -166,7 +187,10 @@ test('a follow-up shows its state, and one click marks it done or not done', asy
 });
 
 test('taking away the follow-up date takes away done as well', async () => {
-  const backend = fakeBackend({ contacts: [ADA], activities: [{ ...FOLLOW_UP, done: true, follow_up_state: 'done' } as typeof FOLLOW_UP] });
+  const backend = fakeBackend({
+    contacts: [ADA],
+    activities: [{ ...FOLLOW_UP, done: true, follow_up_state: 'done' } as typeof FOLLOW_UP],
+  });
   openApp('/contacts/1');
   await userEvent.click(await screen.findByRole('button', { name: 'Edit Send prices' }));
   expect(screen.getByRole('checkbox', { name: 'Follow-up is done' })).toBeChecked();

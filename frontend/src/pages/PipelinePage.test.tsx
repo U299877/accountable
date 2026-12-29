@@ -106,7 +106,9 @@ test('the board shows its columns, cards and figures', async () => {
   expect(column.getByRole('button', { name: 'Move D2' })).toBeInTheDocument();
   expect(screen.getByText('Open value, 3 deals')).toBeVisible();
   expect(screen.getAllByText('last 90 days')).toHaveLength(2);
-  await userEvent.click(within(screen.getByRole('region', { name: 'Proposal' })).getByRole('button', { name: 'Add a deal to Proposal' }));
+  await userEvent.click(
+    within(screen.getByRole('region', { name: 'Proposal' })).getByRole('button', { name: 'Add a deal to Proposal' }),
+  );
   expect(screen.getByRole('combobox', { name: 'Stage' })).toHaveValue('proposal');
   expect(screen.getByRole('textbox', { name: 'Probability' })).toHaveValue('35');
 });

@@ -2,8 +2,6 @@
 
 from typing import Any
 
-from app import clock
-from app.errors import RecordNotFound
 from sqlalchemy import (
     ColumnElement,
     Connection,
@@ -14,6 +12,9 @@ from sqlalchemy import (
     select,
     update,
 )
+
+from app import clock
+from app.errors import RecordNotFound
 
 
 def get(connection: Connection, table: Table, record_id: int) -> dict[str, Any]:
@@ -28,7 +29,9 @@ def get(connection: Connection, table: Table, record_id: int) -> dict[str, Any]:
 
 
 def add(connection: Connection, table: Table, values: dict[str, Any]) -> int:
-    return connection.execute(insert(table).values(values)).inserted_primary_key[0]
+    return connection.execute(
+        insert(table).values(values).returning(table.c.id)
+    ).scalar_one()
 
 
 def change(
@@ -52,4 +55,5 @@ def remove(connection: Connection, table: Table, record_id: int) -> None:
 def count(
     connection: Connection, table: Table, *conditions: ColumnElement[bool]
 ) -> int:
-    return connection.scalar(select(func.count()).select_from(table).where(*conditions))
+    statement = select(func.count()).select_from(table).where(*conditions)
+    return connection.execute(statement).scalar_one()

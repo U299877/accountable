@@ -6,9 +6,8 @@ A message for each kind of mistake is in app/problems.py.
 import re
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from app.stages import Stage
 from pydantic import (
     AfterValidator,
     AwareDatetime,
@@ -21,6 +20,8 @@ from pydantic import (
     StringConstraints,
     ValidationError,
 )
+
+from app.stages import Stage
 
 # What's typed
 
@@ -91,12 +92,13 @@ class Input(BaseModel):
         return self.model_dump(exclude_unset=True)
 
 
-# In the classes for changes, None only means the field wasn't sent. Sending null for a
-# field that must have a value is refused, because defaults aren't checked but input is.
+# In the classes for changes, this default only means the field wasn't sent. Sending null for
+# a field that must have a value is refused, because defaults aren't checked but input is.
+NOT_SENT: Any = None
 
 
 class OrganizationChanges(Input):
-    name: Name = None
+    name: Name = NOT_SENT
     website: Website = None
     industry: ShortText = None
     notes: Notes = None
@@ -107,29 +109,32 @@ class NewOrganization(OrganizationChanges):
 
 
 class ContactChanges(Input):
-    name: Name = None
+    name: Name = NOT_SENT
     email: Email = None
     phone: ShortText = None
     job_title: ShortText = None
     organization_id: RecordId | None = None
-    status: Status = None
+    status: Status = NOT_SENT
 
 
 class NewContact(ContactChanges):
     name: Name
 
 
-class DealChanges(Input):
-    name: Name = None
-    value_cents: ValueCents = None
+class _DealFields(Input):
+    name: Name = NOT_SENT
+    value_cents: ValueCents = NOT_SENT
     organization_id: RecordId | None = None
     contact_id: RecordId | None = None
-    stage: Stage = None
-    probability: Probability = None
+    stage: Stage = NOT_SENT
     close_date: date | None = None
 
 
-class NewDeal(DealChanges):
+class DealChanges(_DealFields):
+    probability: Probability = NOT_SENT
+
+
+class NewDeal(_DealFields):
     name: Name
     value_cents: ValueCents
     # Left blank, a new deal takes its stage's usual probability.
@@ -142,11 +147,11 @@ class Move(Input):
 
 
 class ActivityChanges(Input):
-    type: LoggedType = None
-    description: Description = None
-    occurred_at: AwareDatetime = None
+    type: LoggedType = NOT_SENT
+    description: Description = NOT_SENT
+    occurred_at: AwareDatetime = NOT_SENT
     follow_up_date: date | None = None
-    done: bool = None
+    done: bool = NOT_SENT
 
 
 class NewActivity(ActivityChanges):

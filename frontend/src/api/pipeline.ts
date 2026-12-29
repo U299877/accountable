@@ -21,7 +21,8 @@ export function useMoveCard(): (move: Move) => void {
   const saved = useRef<Board>(undefined);
   const waiting = useRef<Move[]>([]);
 
-  const show = () => queryClient.setQueryData(PIPELINE, saved.current && waiting.current.reduce(moveCard, saved.current));
+  const show = () =>
+    queryClient.setQueryData(PIPELINE, saved.current && waiting.current.reduce(moveCard, saved.current));
 
   function finish(move: Move, worked: boolean) {
     waiting.current = waiting.current.filter((other) => other !== move);

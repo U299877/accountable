@@ -3,9 +3,10 @@
 from datetime import date, timedelta
 from typing import Any
 
+from sqlalchemy import ColumnElement, Connection, Select, func, select
+
 from app.stages import OPEN_STAGES
 from app.tables import activities, contacts, deals, organizations
-from sqlalchemy import ColumnElement, Connection, Select, func, select
 
 # Won and Lost show only the deals closed in this many days.
 BOARD_DAYS = 90

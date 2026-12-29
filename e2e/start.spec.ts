@@ -38,13 +38,15 @@ test('everything loads from this computer, including the brand fonts', async ({ 
 
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family.replaceAll('"', ''));
+    return [...document.fonts]
+      .filter((font) => font.status === 'loaded')
+      .map((font) => font.family.replaceAll('"', ''));
   });
   expect(fonts).toContain('Instrument Sans Variable');
   expect(elsewhere).toEqual([]);
 });
 
-test("another website on this computer can't read or change anything", async ({ page, consoleErrors }) => {
+test("another website on this computer can't read or change anything", async ({ page, baseURL, consoleErrors }) => {
   reset('seed');
   const before = await (await page.request.get('/api/deals')).json();
   const site = createServer((_request, response) => response.end('Another website'));
@@ -63,9 +65,16 @@ test("another website on this computer can't read or change anything", async ({ 
             // Vite also serves the project's own files, and the database is one of them
             ['/package.json', {}],
           ];
-          return Promise.all(calls.map(([path, options]) => fetch(app + path, options).then(() => 'answered', () => 'refused')));
+          return Promise.all(
+            calls.map(([path, options]) =>
+              fetch(app + path, options).then(
+                () => 'answered',
+                () => 'refused',
+              ),
+            ),
+          );
         },
-        ['http://localhost:5273', before[0].id],
+        [baseURL!, before[0].id],
       );
       expect(answers, host).toEqual(Array(5).fill('refused'));
     }
@@ -87,8 +96,12 @@ test('every table and record page fits at every width, and the sidebar reaches t
       const sizes = await page.evaluate(() => ({
         sideways: document.documentElement.scrollWidth - window.innerWidth,
         sidebar: document.querySelector('aside')!.getBoundingClientRect().height,
-        narrowest: Math.min(...[...document.querySelectorAll('th')].map((heading) => heading.getBoundingClientRect().width)),
-        cut: [...document.querySelectorAll('td.figures, th button')].filter((cell) => cell.scrollWidth > cell.clientWidth).map((cell) => cell.textContent),
+        narrowest: Math.min(
+          ...[...document.querySelectorAll('th')].map((heading) => heading.getBoundingClientRect().width),
+        ),
+        cut: [...document.querySelectorAll('td.figures, th button')]
+          .filter((cell) => cell.scrollWidth > cell.clientWidth)
+          .map((cell) => cell.textContent),
       }));
       expect(sizes, `${section} at ${width}`).toMatchObject({ sideways: 0, sidebar: 900, cut: [] });
       expect(sizes.narrowest, `${section} at ${width}`).toBeGreaterThan(60);

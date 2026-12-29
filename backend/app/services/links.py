@@ -2,10 +2,11 @@
 
 from typing import Any
 
+from sqlalchemy import Connection
+
 from app.errors import InvalidInput
 from app.queries import records
 from app.tables import contacts, deals, organizations
-from sqlalchemy import Connection
 
 LINKS = {"organization_id": organizations, "contact_id": contacts, "deal_id": deals}
 

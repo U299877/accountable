@@ -6,7 +6,15 @@ import { type Deal, type DealInput, dealsApi } from '../api/deals';
 import type { Organization } from '../api/organizations';
 import { link, money, parseCents, percentage, requiredText, typedCents } from '../lib/fields';
 import { today } from '../lib/format';
-import { fieldsForStage, isClosed, STAGE_NAMES, STAGES, type Stage, type StageFields, usualProbability } from '../lib/stages';
+import {
+  fieldsForStage,
+  isClosed,
+  STAGE_NAMES,
+  STAGES,
+  type Stage,
+  type StageFields,
+  usualProbability,
+} from '../lib/stages';
 import { ContactPicker, linkedTo, OrganizationPicker } from './pickers';
 import { RecordForm } from './RecordForm';
 import { SelectField, TextField } from './ui/fields';
@@ -45,18 +53,33 @@ interface Props {
   onClose: () => void;
 }
 
-/** Adds a deal, or edits the one it's given. */
-export function DealForm({ deal, stage = 'new', organization, onClose }: Props) {
-  const save = dealsApi.useSave(deal?.id);
-  const start: Values = {
-    name: deal?.name ?? '',
-    value_cents: deal ? typedCents(deal.value_cents) : '',
-    organization_id: deal ? deal.organization_id : (organization?.id ?? null),
-    contact_id: deal?.contact_id ?? null,
-    stage: deal?.stage ?? stage,
-    probability: deal ? String(deal.probability) : usualProbability(stage),
-    close_date: deal?.close_date ?? (isClosed(stage) && !deal ? today() : ''),
+function startingValues({ deal, stage = 'new', organization }: Omit<Props, 'onClose'>): Values {
+  if (!deal) {
+    return {
+      name: '',
+      value_cents: '',
+      organization_id: organization?.id ?? null,
+      contact_id: null,
+      stage,
+      probability: usualProbability(stage),
+      close_date: isClosed(stage) ? today() : '',
+    };
+  }
+  return {
+    name: deal.name,
+    value_cents: typedCents(deal.value_cents),
+    organization_id: deal.organization_id,
+    contact_id: deal.contact_id,
+    stage: deal.stage,
+    probability: String(deal.probability),
+    close_date: deal.close_date ?? '',
   };
+}
+
+/** Adds a deal, or edits the one it's given. */
+export function DealForm({ deal, stage, organization, onClose }: Props) {
+  const save = dealsApi.useSave(deal?.id);
+  const start = startingValues({ deal, stage, organization });
   return (
     <RecordForm
       title={deal ? 'Edit deal' : 'Add deal'}
@@ -64,7 +87,9 @@ export function DealForm({ deal, stage = 'new', organization, onClose }: Props) 
       schema={schema}
       start={start}
       onSave={async (changed, all) => {
-        const saved = await save.mutateAsync(dealInput(deal ? changed : { ...changed, stage: all.stage, organization_id: all.organization_id }, all));
+        const saved = await save.mutateAsync(
+          dealInput(deal ? changed : { ...changed, stage: all.stage, organization_id: all.organization_id }, all),
+        );
         toast(deal ? `Saved ${saved.name}` : `Added ${saved.name}`);
       }}
       onClose={onClose}

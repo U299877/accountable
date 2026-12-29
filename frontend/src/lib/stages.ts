@@ -11,7 +11,14 @@ export const STAGE_NAMES: Record<Stage, string> = {
 };
 
 /** The same as USUAL_PROBABILITY in backend/app/stages.py, to fill in the form. The backend decides. */
-const USUAL_PROBABILITY: Record<Stage, number> = { new: 5, qualified: 15, proposal: 35, negotiation: 60, won: 100, lost: 0 };
+const USUAL_PROBABILITY: Record<Stage, number> = {
+  new: 5,
+  qualified: 15,
+  proposal: 35,
+  negotiation: 60,
+  won: 100,
+  lost: 0,
+};
 
 export const isClosed = (stage: Stage) => stage === 'won' || stage === 'lost';
 

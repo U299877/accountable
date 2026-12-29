@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+
 from app.services.figures import last_months, won_by_month
 from app.stages import Stage
 from tests.conftest import TODAY

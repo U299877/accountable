@@ -16,7 +16,11 @@ test('the statuses have words, and sort in their own order', async () => {
   openApp('/contacts?sort=status');
   await screen.findByText('Ada');
   const rows = screen.getAllByRole('row').slice(1);
-  expect(rows.map((row) => within(row).getAllByRole('cell').at(-2)?.textContent)).toEqual(['Lead', 'Qualified', 'Customer']);
+  expect(rows.map((row) => within(row).getAllByRole('cell').at(-2)?.textContent)).toEqual([
+    'Lead',
+    'Qualified',
+    'Customer',
+  ]);
 });
 
 test('adding with a filter on starts at that status', async () => {
@@ -128,13 +132,18 @@ test('deleting says what happens to deals and activities', async () => {
   openApp('/contacts');
   await screen.findByText('Ada');
   await press('Delete Ada');
-  expect(await screen.findByText(/Their 2 deals will be kept.*The 5 activities logged on them will be deleted\./)).toBeVisible();
+  expect(
+    await screen.findByText(/Their 2 deals will be kept.*The 5 activities logged on them will be deleted\./),
+  ).toBeVisible();
 });
 
 test("people at the deal's organization come first, and everyone can be chosen", () => {
   const labels = (organizationId: number | null) =>
     groupContacts([GRACE, ADA], organizationId).map((group) => [group.label, ...group.items.map((item) => item.label)]);
-  expect(labels(1)).toEqual([['At Acme', 'Ada'], ['Everyone else', 'Grace']]);
+  expect(labels(1)).toEqual([
+    ['At Acme', 'Ada'],
+    ['Everyone else', 'Grace'],
+  ]);
   expect(labels(null)).toEqual([['Contacts', 'Grace', 'Ada']]);
   expect(labels(2)).toEqual([['Contacts', 'Grace', 'Ada']]);
   expect(groupContacts([], 1)).toEqual([]);

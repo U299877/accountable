@@ -2,11 +2,12 @@
 
 from typing import Any
 
-from app.errors import Conflict, InvalidInput, RecordNotFound
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+
+from app.errors import Conflict, InvalidInput, RecordNotFound
 
 NOT_FOUND = "That doesn't exist. It may have been deleted."
 

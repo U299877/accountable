@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 
 import pytest
+
 from app import clock
 from app.db import changing
 from app.errors import InvalidInput, RecordNotFound

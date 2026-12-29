@@ -14,17 +14,28 @@ const boardOf = (names: Partial<Record<Stage, string>>): Board => ({
   closed_days: 90,
   columns: STAGES.map((stage) => ({
     stage,
-    deals: [...(names[stage] ?? '')].map((name) => deal(id(name), name, { stage, value_cents: 10_000, probability: 42, close_date: '2027-05-01' })),
+    deals: [...(names[stage] ?? '')].map((name) =>
+      deal(id(name), name, { stage, value_cents: 10_000, probability: 42, close_date: '2027-05-01' }),
+    ),
   })),
 });
 const names = (board: Board) =>
-  Object.fromEntries(board.columns.filter((column) => column.deals.length).map((column) => [column.stage, column.deals.map((card) => card.name).join('')]));
-const card = (board: Board, name: string) => board.columns.flatMap((column) => column.deals).find((other) => other.name === name)!;
+  Object.fromEntries(
+    board.columns
+      .filter((column) => column.deals.length)
+      .map((column) => [column.stage, column.deals.map((card) => card.name).join('')]),
+  );
+const card = (board: Board, name: string) =>
+  board.columns.flatMap((column) => column.deals).find((other) => other.name === name)!;
 
 test.each(examples.examples)("the figures match the backend's: $name", ({ deals, columns, open }) => {
-  const board = STAGES.map((stage) => ({ stage, deals: deals.filter((each) => each.stage === stage).map((each, index) => deal(index, '', each as object)) }));
+  const board = STAGES.map((stage) => ({
+    stage,
+    deals: deals.filter((each) => each.stage === stage).map((each, index) => deal(index, '', each as object)),
+  }));
   expect(figures(openDeals(board))).toEqual(open);
-  for (const column of board) expect(figures(column.deals)).toEqual((columns as Record<string, object>)[column.stage] ?? NOTHING);
+  for (const column of board)
+    expect(figures(column.deals)).toEqual((columns as Record<string, object>)[column.stage] ?? NOTHING);
 });
 
 test.each([
@@ -48,9 +59,17 @@ test('a moved card takes what comes with its stage, and the figures follow', () 
   const start = boardOf({ new: 'AB' });
   start.columns[0].deals[0].late = true;
 
-  expect(card(moveCard(start, { id: id('A'), stage: 'new', before_id: null }), 'A')).toMatchObject({ probability: 42, late: true });
+  expect(card(moveCard(start, { id: id('A'), stage: 'new', before_id: null }), 'A')).toMatchObject({
+    probability: 42,
+    late: true,
+  });
   const proposal = move(start, 'proposal');
-  expect(card(proposal, 'A')).toMatchObject({ probability: 35, expected_cents: 3_500, close_date: '2027-05-01', late: true });
+  expect(card(proposal, 'A')).toMatchObject({
+    probability: 35,
+    expected_cents: 3_500,
+    close_date: '2027-05-01',
+    late: true,
+  });
   expect(figures(openDeals(proposal.columns))).toEqual({ count: 2, value_cents: 20_000, expected_cents: 7_700 });
   const won = move(proposal, 'won');
   expect(card(won, 'A')).toMatchObject({ probability: 100, close_date: today(), late: false });

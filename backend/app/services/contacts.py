@@ -2,10 +2,11 @@
 
 from typing import Any
 
+from sqlalchemy import Connection
+
 from app.queries import records
 from app.services.links import check_links
 from app.tables import contacts
-from sqlalchemy import Connection
 
 
 def add_contact(connection: Connection, values: dict[str, Any]) -> int:

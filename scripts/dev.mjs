@@ -39,7 +39,10 @@ function portTaken(port) {
         socket.destroy();
         resolve(taken);
       };
-      socket.on('connect', () => done(true)).on('error', () => done(false)).on('timeout', () => done(false));
+      socket
+        .on('connect', () => done(true))
+        .on('error', () => done(false))
+        .on('timeout', () => done(false));
     });
   return Promise.all([inUse('127.0.0.1'), inUse('::1')]).then((found) => found.includes(true));
 }
@@ -68,7 +71,7 @@ function start(name, command, args) {
 }
 
 async function answers(url) {
-  for (const deadline = Date.now() + 60_000; Date.now() < deadline; ) {
+  for (const deadline = Date.now() + 60_000; Date.now() < deadline;) {
     try {
       if ((await fetch(url)).ok) return true;
     } catch {
@@ -83,10 +86,16 @@ process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));
 
 if (Number(process.versions.node.split('.')[0]) < 24) {
-  stop(1, `Accountable needs Node.js 24 or later, and this is ${process.versions.node}. Get it from https://nodejs.org`);
+  stop(
+    1,
+    `Accountable needs Node.js 24 or later, and this is ${process.versions.node}. Get it from https://nodejs.org`,
+  );
 }
 if (spawnSync('uv', ['--version']).status !== 0) {
-  stop(1, 'Accountable needs uv, which isn\'t installed. Get it from https://docs.astral.sh/uv/ then open a new terminal.');
+  stop(
+    1,
+    "Accountable needs uv, which isn't installed. Get it from https://docs.astral.sh/uv/ then open a new terminal.",
+  );
 }
 for (const port of [API_PORT, WEB_PORT]) {
   if (await portTaken(port)) {
@@ -96,15 +105,37 @@ for (const port of [API_PORT, WEB_PORT]) {
 if (packagesOutOfDate()) {
   console.log('Installing packages. This needs the internet and can take a few minutes the first time.');
   if (!process.env.npm_execpath) stop(1, 'Start Accountable with: npm run dev');
-  run(process.execPath, [process.env.npm_execpath, 'install', '--no-fund', '--no-audit'], 'The packages couldn\'t be installed. Check your internet connection, then try again.');
+  run(
+    process.execPath,
+    [process.env.npm_execpath, 'install', '--no-fund', '--no-audit'],
+    "The packages couldn't be installed. Check your internet connection, then try again.",
+  );
 }
-run('uv', ['sync', '--locked', '--quiet'], 'The backend\'s packages couldn\'t be installed. Check your internet connection, then try again.');
+run(
+  'uv',
+  ['sync', '--locked', '--quiet'],
+  "The backend's packages couldn't be installed. Check your internet connection, then try again.",
+);
 
-start('backend', 'uv', ['run', '--no-sync', 'uvicorn', 'app.main:app', '--app-dir', 'backend', '--host', '127.0.0.1', '--port', String(API_PORT), '--log-level', 'warning']);
+start('backend', 'uv', [
+  'run',
+  '--no-sync',
+  'uvicorn',
+  'app.main:app',
+  '--app-dir',
+  'backend',
+  '--host',
+  '127.0.0.1',
+  '--port',
+  String(API_PORT),
+  '--log-level',
+  'warning',
+]);
 const tooSlow = 'Accountable took too long to start. Any error is shown above.';
 if (!(await answers(`http://127.0.0.1:${API_PORT}/api/health`))) stop(1, tooSlow);
 
 start('frontend', process.execPath, ['node_modules/vite/bin/vite.js', 'frontend', '--logLevel', 'warn']);
 
-if (await answers(`${address}/api/health`)) console.log(`\nAccountable is ready. Open ${address}\nTo stop it, press Ctrl+C.\n`);
+if (await answers(`${address}/api/health`))
+  console.log(`\nAccountable is ready. Open ${address}\nTo stop it, press Ctrl+C.\n`);
 else stop(1, tooSlow);

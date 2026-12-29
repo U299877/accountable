@@ -1,7 +1,14 @@
 import { History, Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { type Entry, type Owner, useDeleteActivity, useEditActivity, useLogActivity, useTimeline } from '../api/activities';
+import {
+  type Entry,
+  type Owner,
+  useDeleteActivity,
+  useEditActivity,
+  useLogActivity,
+  useTimeline,
+} from '../api/activities';
 import { formatDate, formatMoment } from '../lib/format';
 import { ActivityForm } from './ActivityForm';
 import { TYPE_NAMES, TypeLabel } from './Label';
@@ -45,7 +52,11 @@ export function Timeline({ kind, id }: { kind: 'contacts' | 'deals'; id: number 
           ))}
         </ol>
       ) : data ? (
-        <Notice icon={History} title="Nothing logged yet" text="Log a note, call or email, and add a date if you need to follow up.">
+        <Notice
+          icon={History}
+          title="Nothing logged yet"
+          text="Log a note, call or email, and add a date if you need to follow up."
+        >
           <Button onClick={log}>Log your first activity</Button>
         </Notice>
       ) : error ? (
@@ -59,9 +70,13 @@ export function Timeline({ kind, id }: { kind: 'contacts' | 'deals'; id: number 
         <p className="py-10 text-center text-quiet">Loading the timeline</p>
       )}
 
-      {open?.kind === 'log' && <LogForm owner={kind === 'contacts' ? { contact_id: id } : { deal_id: id }} onClose={close} />}
+      {open?.kind === 'log' && (
+        <LogForm owner={kind === 'contacts' ? { contact_id: id } : { deal_id: id }} onClose={close} />
+      )}
       {open?.kind === 'edit' && <EditForm entry={open.entry} onClose={close} />}
-      {open?.kind === 'delete' && <DeleteActivity entry={open.entry} onClose={close} focusAfter={() => logButton.current} />}
+      {open?.kind === 'delete' && (
+        <DeleteActivity entry={open.entry} onClose={close} focusAfter={() => logButton.current} />
+      )}
     </Panel>
   );
 }
@@ -79,7 +94,15 @@ function EditForm({ entry, onClose }: { entry: Entry; onClose: () => void }) {
 /** The start of a long description, to tell one activity from another. */
 const short = (text: string) => (text.length > 60 ? `${text.slice(0, 60).trimEnd()}…` : text);
 
-function DeleteActivity({ entry, onClose, focusAfter }: { entry: Entry; onClose: () => void; focusAfter: () => HTMLElement | null }) {
+function DeleteActivity({
+  entry,
+  onClose,
+  focusAfter,
+}: {
+  entry: Entry;
+  onClose: () => void;
+  focusAfter: () => HTMLElement | null;
+}) {
   const deletion = useDeleteActivity();
   const deleted = useRef(false);
   const name = TYPE_NAMES[entry.type].toLowerCase();
@@ -106,7 +129,8 @@ function DeleteActivity({ entry, onClose, focusAfter }: { entry: Entry; onClose:
       focusAfter={() => (deleted.current ? focusAfter() : null)}
     >
       <p className="wrap-anywhere">
-        “{short(entry.description)}”{entry.follow_up_date && !entry.done && ' and its follow-up'} will be deleted. This can't be undone.
+        “{short(entry.description)}”{entry.follow_up_date && !entry.done && ' and its follow-up'} will be deleted. This
+        can't be undone.
       </p>
       {deletion.error && <Problem>{deletion.error.message}</Problem>}
     </ConfirmDialog>
@@ -169,12 +193,12 @@ function FollowUp({ entry }: { entry: Entry }) {
   const edit = useEditActivity(entry.id);
   const state = entry.follow_up_state && STATES[entry.follow_up_state];
   // The click shows at once, until the saved entry arrives. If it can't be saved, it goes back.
-  const [clicked, setClicked] = useState<boolean | null>(null);
-  useEffect(() => setClicked(null), [entry]);
+  const [clicked, setClicked] = useState<{ entry: Entry; done: boolean } | null>(null);
+  const done = clicked?.entry === entry ? clicked.done : entry.done;
 
   function mark(done: boolean) {
     if (edit.isPending) return;
-    setClicked(done);
+    setClicked({ entry, done });
     const onError = (error: Error) => {
       setClicked(null);
       toast(error.message);
@@ -187,7 +211,7 @@ function FollowUp({ entry }: { entry: Entry }) {
       <input
         type="checkbox"
         className="checkbox"
-        checked={clicked ?? entry.done}
+        checked={done}
         aria-label={`Follow-up done: ${short(entry.description)}`}
         onChange={(event) => mark(event.target.checked)}
       />

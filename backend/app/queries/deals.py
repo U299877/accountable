@@ -2,9 +2,10 @@
 
 from datetime import date
 
+from sqlalchemy import Connection, bindparam, func, select, update
+
 from app.stages import Stage
 from app.tables import deals
-from sqlalchemy import Connection, bindparam, func, select, update
 
 
 def positions(connection: Connection, stage: Stage) -> dict[int, int]:

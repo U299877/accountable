@@ -28,7 +28,10 @@ test('add, find, sort, edit and delete an organization, and keep every change', 
   await page.reload();
   await expect(page.getByRole('searchbox')).toHaveValue('ZEBRA.ex');
   await expect(page.getByRole('status')).toHaveText('1 of 26 organizations');
-  await expect(page.getByRole('link', { name: 'zebra.example.com' })).toHaveAttribute('href', 'https://zebra.example.com');
+  await expect(page.getByRole('link', { name: 'zebra.example.com' })).toHaveAttribute(
+    'href',
+    'https://zebra.example.com',
+  );
 
   // Edit
   await page.getByRole('button', { name: /^Edit Zebra/ }).click();
@@ -53,7 +56,9 @@ test('add, find, sort, edit and delete an organization, and keep every change', 
 test('deleting an organization keeps its contacts and deals', async ({ page, request }) => {
   await page.goto('/organizations');
   await page.getByRole('button', { name: 'Delete Harbor Freightways' }).click();
-  await expect(page.getByRole('alertdialog')).toContainText('Its 3 contacts and 4 deals will be kept, with no organization.');
+  await expect(page.getByRole('alertdialog')).toContainText(
+    'Its 3 contacts and 4 deals will be kept, with no organization.',
+  );
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.getByRole('button', { name: 'Delete organization' }).click();
   await expect(page.getByRole('status')).toHaveText('24 organizations');

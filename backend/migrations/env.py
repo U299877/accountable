@@ -1,6 +1,7 @@
 """Alembic runs this. The app calls it from db.migrate, with its own connection."""
 
 from alembic import context
+
 from app.config import database_path
 from app.db import make_engine
 from app.tables import metadata

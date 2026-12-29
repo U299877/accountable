@@ -1,0 +1,13 @@
+# gitleaks' own rules, plus two places it skips: .env is gitignored,
+# and it's where this computer's own keys belong.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The local .env file, which git ignores"
+paths = ['''(^|/)\.env$''']
+
+# gitleaks skips installed Python packages on Mac and Linux, but not where Windows puts them
+[[allowlists]]
+description = "Installed Python packages, which git ignores"
+paths = ['''(^|/)\.venv/''']

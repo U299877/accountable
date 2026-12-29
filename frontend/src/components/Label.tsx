@@ -29,9 +29,16 @@ export const StatusLabel = ({ status }: { status: Status }) => (
   <span className={`${TAG} ${STATUS_COLORS[status]}`}>{STATUS_NAMES[status]}</span>
 );
 
-export const LateLabel = () => <span className={`${TAG} bg-raspberry-pale font-sans tracking-normal text-raspberry-dark`}>Late</span>;
+export const LateLabel = () => (
+  <span className={`${TAG} bg-raspberry-pale font-sans tracking-normal text-raspberry-dark`}>Late</span>
+);
 
-export const TYPE_NAMES: Record<Entry['type'], string> = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage' };
+export const TYPE_NAMES: Record<Entry['type'], string> = {
+  note: 'Note',
+  call: 'Call',
+  email: 'Email',
+  stage_change: 'Stage',
+};
 
 /** What kind of entry it is, all the same width so that they line up. */
 export const TypeLabel = ({ type }: { type: Entry['type'] }) => (

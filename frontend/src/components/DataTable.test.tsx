@@ -27,7 +27,17 @@ const ROWS: Row[] = [
 
 function open(rows = ROWS, address = '/') {
   const nothing = () => {};
-  const table = <DataTable rows={rows} columns={COLUMNS} firstSort="name" one="place" many="places" onEdit={nothing} onDelete={nothing} />;
+  const table = (
+    <DataTable
+      rows={rows}
+      columns={COLUMNS}
+      firstSort="name"
+      one="place"
+      many="places"
+      onEdit={nothing}
+      onDelete={nothing}
+    />
+  );
   const router = createMemoryRouter([{ path: '/', element: table }], { initialEntries: [address] });
   render(<RouterProvider router={router} />);
   return router;
@@ -118,7 +128,10 @@ const RANKS = ['low', 'high'];
 const ranked = [...ROWS.slice(0, 3).map((row, index) => ({ ...row, rank: RANKS[index % 2] }))];
 function openRanked(address = '/') {
   const nothing = () => {};
-  const columns: Column<Row>[] = [...COLUMNS, { id: 'rank', heading: 'Rank', value: (row) => row.rank!, order: (row) => RANKS.indexOf(row.rank!) }];
+  const columns: Column<Row>[] = [
+    ...COLUMNS,
+    { id: 'rank', heading: 'Rank', value: (row) => row.rank!, order: (row) => RANKS.indexOf(row.rank!) },
+  ];
   const filter = {
     name: 'rank',
     label: 'Rank',
@@ -129,7 +142,18 @@ function openRanked(address = '/') {
       { value: 'none', label: 'None', noun: 'places with no rank' },
     ],
   };
-  const element = <DataTable rows={ranked} columns={columns} firstSort="name" filter={filter} one="place" many="places" onEdit={nothing} onDelete={nothing} />;
+  const element = (
+    <DataTable
+      rows={ranked}
+      columns={columns}
+      firstSort="name"
+      filter={filter}
+      one="place"
+      many="places"
+      onEdit={nothing}
+      onDelete={nothing}
+    />
+  );
   const router = createMemoryRouter([{ path: '/', element }], { initialEntries: [address] });
   render(<RouterProvider router={router} />);
   return router;
@@ -144,7 +168,12 @@ test('a column can have an order of its own', async () => {
 test('a filter shows its counts, narrows the rows and the search, and is in the address', async () => {
   const router = openRanked();
   const filters = within(screen.getByRole('group', { name: 'Rank' }));
-  expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual(['All 3', 'Low 2', 'High 1', 'None 0']);
+  expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    'All 3',
+    'Low 2',
+    'High 1',
+    'None 0',
+  ]);
   await userEvent.click(filters.getByRole('button', { name: 'Low 2' }));
   await waitFor(() => expect(names()).toEqual(['Émile', 'Unit 10']));
   expect(filters.getByRole('button', { name: 'Low 2' })).toHaveAttribute('aria-pressed', 'true');

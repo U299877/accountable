@@ -9,7 +9,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
-const card = (page: Page, name: string) => page.getByRole('listitem').filter({ has: page.getByRole('link', { name, exact: true }) });
+const card = (page: Page, name: string) =>
+  page.getByRole('listitem').filter({ has: page.getByRole('link', { name, exact: true }) });
 const names = (page: Page, name: string) => column(page, name).getByRole('link').allTextContents();
 /** Reads a column's or the board's figures as numbers. */
 const figures = async (within: Locator) =>
@@ -151,7 +152,9 @@ test('a card can be moved with the keyboard, and it says where it is', async ({ 
   await expect(column(page, 'Negotiation').getByRole('link', { name: before[0] })).toBeVisible();
 });
 
-test('adding in a column starts at its stage and goes to the top, and an empty column takes a card', async ({ page }) => {
+test('adding in a column starts at its stage and goes to the top, and an empty column takes a card', async ({
+  page,
+}) => {
   await page.getByRole('button', { name: 'Add a deal to Negotiation' }).click();
   await expect(page.getByRole('dialog').locator(':focus')).toBeVisible();
   await page.keyboard.type('Added here');
@@ -179,10 +182,16 @@ test('every column fits its headings and figures, and only a narrow window scrol
       const columns = [...document.querySelectorAll('main section')];
       const inside = (column: Element) => {
         const edge = column.getBoundingClientRect().right;
-        return [...column.querySelectorAll('button, dd, h2, li')].every((part) => part.getBoundingClientRect().right <= edge);
+        return [...column.querySelectorAll('button, dd, h2, li')].every(
+          (part) => part.getBoundingClientRect().right <= edge,
+        );
       };
       const board = columns[0].parentElement!.parentElement!;
-      return { fits: columns.map(inside), page: document.documentElement.scrollWidth - innerWidth, board: board.scrollWidth > board.clientWidth };
+      return {
+        fits: columns.map(inside),
+        page: document.documentElement.scrollWidth - innerWidth,
+        board: board.scrollWidth > board.clientWidth,
+      };
     });
     expect(sizes, `at ${width}`).toEqual({ fits: Array(6).fill(true), page: 0, board: width < 1280 });
   }

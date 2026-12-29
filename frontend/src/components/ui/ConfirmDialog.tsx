@@ -23,7 +23,11 @@ export function ConfirmDialog({ title, children, cancel, confirm, busy, onCancel
       <AlertDialog.Portal>
         {/* Shown over a form too, which Base UI would leave out */}
         <AlertDialog.Backdrop forceRender className="overlay z-30" />
-        <AlertDialog.Popup className="dialog z-30 max-w-[440px]" initialFocus={safe} finalFocus={() => focusAfter?.() ?? true}>
+        <AlertDialog.Popup
+          className="dialog z-30 max-w-[440px]"
+          initialFocus={safe}
+          finalFocus={() => focusAfter?.() ?? true}
+        >
           <AlertDialog.Title className="text-[19px] leading-snug font-semibold tracking-tight wrap-anywhere">
             {title}
           </AlertDialog.Title>

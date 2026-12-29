@@ -14,17 +14,18 @@ The MVP is built and merged to `main`. It was built in the phases in `docs/chang
 - **Phase 9, the finish: done.** With 500 organizations, contacts and deals and 5,000 activities, every screen, search and card drop is within the limits in the spec. Every screen and form passes automated accessibility checks and works from the keyboard. A fresh copy was started with the one command and used from start to finish in a real browser.
 - **Merged: done.** The whole MVP was merged to `main` on Dec 28, 2026, with the changes from the review below.
 - **Docs reorganized: done.** The MVP's intent and plan are in `docs/changes/mvp/`, and each later change gets a folder of its own. The spec now covers the whole product, checked against the code.
-- **Coding standards: done.** They are in `docs/standards.md`. `AGENTS.md` points to them, and reviews check changes against them.
+- **Coding standards: done.** They are in `docs/STANDARDS.md`. `AGENTS.md` points to them, and reviews check changes against them.
+- **Checks and hooks: done.** `npm run check` runs the formatting, lint, complexity, type and secrets checks and every test. Hooks run parts of it before each commit and when the coding agent finishes a turn. `.github/workflows/ci.yml` runs it on every push, but hasn't run on GitHub yet.
 - **Still to do:** nobody has tried the app with a real screen reader yet.
 
 ## Review before merging
 
-Reviewed on Dec 28, 2026 against `docs/review.md`. Style points are left out. All four points are closed.
+Reviewed on Dec 28, 2026 against `docs/REVIEW.md`. Style points are left out. All four points are closed.
 
 1. **Fixed. Security: other websites on this computer could read, change and delete records.** Vite allowed any page on a `localhost` or `127.0.0.1` address to call the app, and to download the database file, which breaks X1 in the spec. It's now switched off in `frontend/vite.config.ts`, and a browser test checks that another website is refused.
 2. **Fixed. Bug: a typing mistake in a picker was lost, and could remove the link.** Text that isn't a choice now stays in the field with a message, and the form isn't saved. Escape in a picker also removed the link, and now closes the form. The tests cover the organization and main contact pickers.
 3. **Closed. Merge: 169 files in `community_contributions/` would be deleted.** They were removed on purpose, in a commit of their own (`8671176`).
-4. **Fixed. Merge: the app wasn't in the branch yet.** The code, tests, `package.json`, lock files and `docs/review.md` are now committed (`5148f90`).
+4. **Fixed. Merge: the app wasn't in the branch yet.** The code, tests, `package.json`, lock files and `docs/REVIEW.md` are now committed (`5148f90`).
 
 ## Running it
 
@@ -43,9 +44,11 @@ Both say how many records will go, and do nothing unless you type yes. They can'
 
 ## Testing it
 
-`npm test` runs everything. `npm run test:backend`, `npm run test:frontend` and `npm run test:e2e` run one part each. The tests use their own ports and database, so they can run while the app is open.
+`npm run check` runs everything, and `npm run check:quick` leaves out the end-to-end and speed tests. Both need [gitleaks](https://github.com/gitleaks/gitleaks#installing), which looks for secrets. On Windows, install it with `winget install -e --id Gitleaks.Gitleaks`, then open a new terminal.
 
-The speed tests are part of the backend and browser tests. They can fail if the computer is busy with something else, so run them again on their own before looking for a cause.
+`npm test` runs the type checks and all the tests. `npm run test:backend`, `npm run test:frontend` and `npm run test:e2e` run one part each. The tests use their own ports and databases, so they can run while the app is open.
+
+The end-to-end tests run several files at once. The speed tests come last, on their own, and can fail if the computer is busy with something else, so run them again before looking for a cause.
 
 The browser tests use Playwright's own Chromium (install it once with `npx playwright install chromium`), because company policies on Edge and Chrome can block pages or add desktop shortcuts on every run. To use another browser, set the environment variable `ACCOUNTABLE_BROWSER` to `msedge` or `chrome`.
 

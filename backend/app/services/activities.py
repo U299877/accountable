@@ -2,12 +2,13 @@
 
 from typing import Any
 
+from sqlalchemy import Connection
+
 from app import clock
 from app.errors import Conflict, InvalidInput
 from app.queries import records
 from app.services.links import check_links
 from app.tables import activities
-from sqlalchemy import Connection
 
 
 def log_activity(connection: Connection, values: dict[str, Any]) -> int:

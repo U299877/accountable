@@ -33,14 +33,23 @@ export function Page({ title, section, tagline, label, action, children }: Props
     <>
       <title>{`${title} | Accountable`}</title>
       {section && (
-        <Link to={section.to} className="mb-1.5 -ml-1 inline-flex items-center gap-0.5 rounded-md pr-1 text-sm font-medium text-quiet hover:text-midnight">
+        <Link
+          to={section.to}
+          className="mb-1.5 -ml-1 inline-flex items-center gap-0.5 rounded-md pr-1 text-sm font-medium text-quiet hover:text-midnight"
+        >
           <ChevronLeft size={16} aria-hidden />
           {section.title}
         </Link>
       )}
       <div className="mb-5.5 flex min-h-10 items-center justify-between gap-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-1">
-          <h1 ref={heading} tabIndex={-1} className="text-[28px] leading-tight font-semibold tracking-tight wrap-anywhere outline-none">{title}</h1>
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="text-[28px] leading-tight font-semibold tracking-tight wrap-anywhere outline-none"
+          >
+            {title}
+          </h1>
           {label}
           {tagline && <p className="w-full font-serif text-[19px] leading-tight text-quiet">{tagline}</p>}
         </div>

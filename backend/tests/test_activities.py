@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 import pytest
+
 from app import clock
 from app.services.figures import follow_up_state
 from tests.conftest import TODAY

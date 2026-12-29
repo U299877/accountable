@@ -2,10 +2,11 @@
 
 from typing import Any
 
+from fastapi import APIRouter
+
 from app import schemas
 from app.routes.connections import Changing, RecordPath
 from app.services import activities, views
-from fastapi import APIRouter
 
 router = APIRouter(prefix="/api/activities", tags=["Activities"])
 

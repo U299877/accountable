@@ -13,8 +13,16 @@ test('the sidebar lists the five sections and marks the current one', async () =
   open('/contacts', healthy);
   const links = within(screen.getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
 
-  expect(links.map((link) => link.textContent)).toEqual(['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline']);
-  expect(links.filter((link) => link.getAttribute('aria-current')).map((link) => link.textContent)).toEqual(['Contacts']);
+  expect(links.map((link) => link.textContent)).toEqual([
+    'Dashboard',
+    'Organizations',
+    'Contacts',
+    'Deals',
+    'Pipeline',
+  ]);
+  expect(links.filter((link) => link.getAttribute('aria-current')).map((link) => link.textContent)).toEqual([
+    'Contacts',
+  ]);
 
   await userEvent.click(links[3]);
   expect(screen.getByRole('heading', { level: 1, name: 'Deals' })).toBeVisible();

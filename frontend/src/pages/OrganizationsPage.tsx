@@ -30,7 +30,13 @@ const COLUMNS: Column<Organization>[] = [
       ),
   },
   { id: 'contacts', heading: 'Contacts', width: 'w-21', numeric: true, value: (row) => row.contact_count },
-  { id: 'open-deals', heading: 'Open deals', width: 'w-16 xl:w-28', numeric: true, value: (row) => row.open_deal_count },
+  {
+    id: 'open-deals',
+    heading: 'Open deals',
+    width: 'w-16 xl:w-28',
+    numeric: true,
+    value: (row) => row.open_deal_count,
+  },
   {
     id: 'open-value',
     heading: 'Open value',

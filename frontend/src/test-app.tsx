@@ -84,7 +84,10 @@ type Kind = 'organizations' | 'contacts' | 'deals' | 'activities';
 type AnyRecord = { id: number };
 
 /** Stands in for the backend. `fail` makes the next changes fail. */
-export function fakeBackend(records: Partial<Record<Kind, AnyRecord[]>>, links: Record<string, number> = { contacts: 0, deals: 0, activities: 0 }) {
+export function fakeBackend(
+  records: Partial<Record<Kind, AnyRecord[]>>,
+  links: Record<string, number> = { contacts: 0, deals: 0, activities: 0 },
+) {
   const backend = {
     changes: [] as { method: string; path: string; body: unknown }[],
     fail: null as (() => Response | Promise<Response>) | null,
@@ -97,7 +100,10 @@ export function fakeBackend(records: Partial<Record<Kind, AnyRecord[]>>, links: 
     if (!options?.method) {
       if (timeline) return Response.json(records.activities ?? []);
       if (!idText) return Response.json(list);
-      return Response.json(found ? { contacts: [], deals: [], won_value_cents: 0, ...found, links } : { message: 'Gone', field: null }, { status: found ? 200 : 404 });
+      return Response.json(
+        found ? { contacts: [], deals: [], won_value_cents: 0, ...found, links } : { message: 'Gone', field: null },
+        { status: found ? 200 : 404 },
+      );
     }
     const body = options.body ? JSON.parse(String(options.body)) : undefined;
     backend.changes.push({ method: options.method, path, body });

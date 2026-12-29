@@ -1,4 +1,5 @@
 import pytest
+
 from app.errors import RecordNotFound
 from app.queries import records
 from app.services import deleting

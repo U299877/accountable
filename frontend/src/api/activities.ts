@@ -24,7 +24,9 @@ export interface Entry {
 /** The one record an activity belongs to (A1). */
 export type Owner = { contact_id: number } | { deal_id: number };
 
-export type ActivityInput = Partial<Pick<Entry, 'description' | 'occurred_at' | 'follow_up_date' | 'done'> & { type: ActivityType }>;
+export type ActivityInput = Partial<
+  Pick<Entry, 'description' | 'occurred_at' | 'follow_up_date' | 'done'> & { type: ActivityType }
+>;
 
 export const useTimeline = (kind: 'contacts' | 'deals', id: number) =>
   useQuery({ queryKey: [kind, id, 'timeline'], queryFn: () => get<Entry[]>(`/${kind}/${id}/timeline`) });

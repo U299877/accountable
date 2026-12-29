@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 import pytest
+
 from app.errors import Conflict
 from app.queries.lists import on_board
 from app.services.deals import edit_deal, move_deal

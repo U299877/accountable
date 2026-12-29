@@ -1,0 +1,52 @@
+# Git hooks. npm install sets them up.
+#
+# Before each commit: format the staged files and add the changes to the commit, then lint them,
+# check the types and look for secrets. The tests are left to npm run check, so committing stays quick.
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+
+          - name: python
+            group:
+              piped: true
+              jobs:
+                - name: isort
+                  glob: 'backend/**/*.py'
+                  run: uv run --locked isort {staged_files}
+                  stage_fixed: true
+
+                - name: black
+                  glob: 'backend/**/*.py'
+                  run: uv run --locked black --quiet {staged_files}
+                  stage_fixed: true
+
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: '*.{js,mjs,cjs,jsx,ts,tsx}'
+            run: npx eslint --max-warnings=0 --no-warn-ignored {staged_files}
+
+          - name: ruff
+            glob: 'backend/**/*.py'
+            run: uv run --locked ruff check {staged_files}
+
+          # The root holds TypeScript 6 for typescript-eslint, so this asks for the frontend's own
+          - name: frontend types
+            run: npm exec --workspace frontend -- tsc --noEmit
+
+          - name: backend types
+            run: uv run --locked ty check
+
+          - name: secrets
+            run: gitleaks git --pre-commit --staged --redact --no-banner --verbose
+            fail_text: "gitleaks found a secret, or isn't installed. Get it from https://github.com/gitleaks/gitleaks#installing then open a new terminal."

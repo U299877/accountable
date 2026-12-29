@@ -1,11 +1,12 @@
 from datetime import UTC, date, datetime, time
 
 import pytest
+from fastapi.testclient import TestClient
+
 from app import clock
 from app.config import DEFAULT_DATABASE, database_path
 from app.db import make_engine, migrate
 from app.main import app
-from fastapi.testclient import TestClient
 
 TODAY = date(2027, 3, 10)
 

@@ -3,10 +3,11 @@
 from datetime import timedelta
 
 import pytest
+from fastapi.testclient import TestClient
+
 from app import db
 from app.main import app
 from app.routes import overviews
-from fastapi.testclient import TestClient
 from tests.conftest import TODAY
 
 KINDS = ["organizations", "contacts", "deals"]

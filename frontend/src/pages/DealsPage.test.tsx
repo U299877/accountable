@@ -4,7 +4,13 @@ import { expect, test } from 'vitest';
 import { today } from '../lib/format';
 import { contact, deal, fakeBackend, openApp, organization } from '../test-app';
 
-const LATE = deal(1, 'Late one', { close_date: '2027-03-09', late: true, value_cents: 1_250_050, stage: 'proposal', probability: 42 });
+const LATE = deal(1, 'Late one', {
+  close_date: '2027-03-09',
+  late: true,
+  value_cents: 1_250_050,
+  stage: 'proposal',
+  probability: 42,
+});
 const UNDATED = deal(2, 'Undated');
 const WON = deal(3, 'Won one', { stage: 'won', probability: 100, close_date: '2027-01-05' });
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
@@ -26,7 +32,11 @@ async function openDeals() {
 test('soonest to close comes first, undated last, and late deals say so', async () => {
   await openDeals();
   const rows = screen.getAllByRole('row').slice(1);
-  expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual(['Won one', 'Late one', 'Undated']);
+  expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
+    'Won one',
+    'Late one',
+    'Undated',
+  ]);
   expect(screen.getAllByText('Late')).toHaveLength(1);
   expect(within(rows[1]).getByText('Late')).toBeVisible();
   expect(rows[1]).toHaveTextContent('$12,500.50');
@@ -37,7 +47,12 @@ test('stages sort in pipeline order and are searched by name', async () => {
   await openDeals();
   await press('Stage');
   await waitFor(() =>
-    expect(screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[3].textContent)).toEqual(['New', 'Proposal', 'Won']),
+    expect(
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[3].textContent),
+    ).toEqual(['New', 'Proposal', 'Won']),
   );
   await userEvent.type(screen.getByRole('searchbox'), 'propos');
   await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(2));
@@ -97,7 +112,9 @@ test('wrong amounts and probabilities are explained beside their fields', async 
   await userEvent.clear(field('Probability'));
   await userEvent.type(field('Probability'), '101');
   await press('Save changes');
-  await waitFor(() => expect(field('Probability')).toHaveAccessibleDescription('Probability must be a whole number from 0 to 100.'));
+  await waitFor(() =>
+    expect(field('Probability')).toHaveAccessibleDescription('Probability must be a whole number from 0 to 100.'),
+  );
   expect(backend.changes).toEqual([]);
 });
 

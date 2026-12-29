@@ -5,9 +5,10 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from sqlalchemy import Connection
+
 from app.queries import deals as deal_queries
 from app.stages import OPEN_STAGES, Stage
-from sqlalchemy import Connection
 
 
 def is_late(stage: str, close_date: date | None, today: date) -> bool:
@@ -58,7 +59,7 @@ def last_months(today: date, number: int) -> list[date]:
 
 def won_by_month(connection: Connection, today: date) -> list[dict[str, Any]]:
     """The deals won in each of the last 12 months, by close date. Empty months are zero."""
-    months = {
+    months: dict[date, dict[str, Any]] = {
         month: {"month": month, "count": 0, "value_cents": 0}
         for month in last_months(today, 12)
     }

@@ -17,8 +17,20 @@ const COLUMNS: Column<Deal>[] = [
     value: (row) => row.name,
     show: (row) => <RecordLink to={`/deals/${row.id}`}>{row.name}</RecordLink>,
   },
-  { id: 'organization', heading: 'Organization', width: 'w-[14%] xl:w-[16%]', searched: true, value: (row) => row.organization_name },
-  { id: 'contact', heading: 'Main contact', width: 'w-[12%] xl:w-[14%]', searched: true, value: (row) => row.contact_name },
+  {
+    id: 'organization',
+    heading: 'Organization',
+    width: 'w-[14%] xl:w-[16%]',
+    searched: true,
+    value: (row) => row.organization_name,
+  },
+  {
+    id: 'contact',
+    heading: 'Main contact',
+    width: 'w-[12%] xl:w-[14%]',
+    searched: true,
+    value: (row) => row.contact_name,
+  },
   {
     id: 'stage',
     heading: 'Stage',

@@ -4,14 +4,15 @@ from datetime import UTC, datetime, timedelta, timezone
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
+from sqlalchemy import inspect, select
+from sqlalchemy.exc import IntegrityError
+
 from app import clock
 from app.db import changing, make_engine, migrate
 from app.queries import records
 from app.services.deals import move_deal
 from app.stages import Stage
 from app.tables import activities, contacts, deals, metadata, organizations
-from sqlalchemy import inspect, select
-from sqlalchemy.exc import IntegrityError
 from tests.helpers import column, new_contact, new_deal, new_organization
 
 NOW = datetime(2027, 3, 10, 12, tzinfo=UTC)

@@ -33,15 +33,35 @@ export function ContactPage() {
                   ['Job title', job_title],
                   [
                     'Organization',
-                    organization_id && <RecordLink to={`/organizations/${organization_id}`}>{organization_name}</RecordLink>,
+                    organization_id && (
+                      <RecordLink to={`/organizations/${organization_id}`}>{organization_name}</RecordLink>
+                    ),
                   ],
-                  ['Email', email && <a href={mailTo(email)} className={LINK}>{email}</a>],
-                  ['Phone', phone && <a href={`tel:${encodeURIComponent(phone.replace(/[\s().-]/g, ''))}`} className={LINK}>{phone}</a>],
+                  [
+                    'Email',
+                    email && (
+                      <a href={mailTo(email)} className={LINK}>
+                        {email}
+                      </a>
+                    ),
+                  ],
+                  [
+                    'Phone',
+                    phone && (
+                      <a href={`tel:${encodeURIComponent(phone.replace(/[\s().-]/g, ''))}`} className={LINK}>
+                        {phone}
+                      </a>
+                    ),
+                  ],
                 ]}
               />
             </Panel>
             <Panel title="Deals">
-              {deals.length ? <DealList deals={deals} /> : <p className="text-quiet">Not the main contact on any deals.</p>}
+              {deals.length ? (
+                <DealList deals={deals} />
+              ) : (
+                <p className="text-quiet">Not the main contact on any deals.</p>
+              )}
             </Panel>
           </div>
           <Timeline kind="contacts" id={id} />

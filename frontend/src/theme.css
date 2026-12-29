@@ -143,7 +143,9 @@
     }
 
     .dialog {
-      animation: appear 0.12s ease-out, settle 0.12s ease-out;
+      animation:
+        appear 0.12s ease-out,
+        settle 0.12s ease-out;
     }
   }
 }

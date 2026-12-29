@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+
 from app.services.deals import move_deal
 from app.services.figures import expected_cents, funnel, is_late
 from app.stages import Stage

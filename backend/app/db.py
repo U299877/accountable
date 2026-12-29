@@ -1,13 +1,14 @@
 """The connection to the SQLite database."""
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from app.tables import deals
 from sqlalchemy import Connection, Engine, create_engine, event, false, inspect, update
+
+from app.tables import deals
 
 PROJECT_FILE = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
@@ -44,7 +45,7 @@ def migrate(connection: Connection) -> None:
 
 
 @contextmanager
-def changing(engine: Engine) -> Iterator[Connection]:
+def changing(engine: Engine) -> Generator[Connection]:
     """A transaction for making changes: all of them are saved, or none are.
 
     It starts with an update that matches nothing, which makes SQLite take its write lock

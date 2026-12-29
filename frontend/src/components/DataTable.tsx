@@ -73,18 +73,30 @@ const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })
 const compare = (a: unknown, b: unknown) =>
   typeof a === 'number' && typeof b === 'number' ? a - b : collator.compare(String(a), String(b));
 
+/**
+ * The text in the search box. The table keeps it, because the address changes a moment after each
+ * key press. It follows the address only when something else changed it, such as going back.
+ */
+function useSearchText({ search, typed, visit }: ReturnType<typeof useTableSettings>) {
+  const [text, setText] = useState(search);
+  const [address, setAddress] = useState({ search, typed, visit });
+  if (address.search !== search || address.typed !== typed || address.visit !== visit) {
+    setAddress({ search, typed, visit });
+    if (!typed) setText(search);
+  }
+  return [text, setText] as const;
+}
+
 /** A table with a search box, sorting by heading, and 50 rows a page (T1 to T4). */
 export function DataTable<Row extends { id: number; name: string }>(props: Props<Row>) {
   const { rows, columns, firstSort, filter, one, many, onEdit, onDelete } = props;
-  const settings = useTableSettings(columns.map((column) => column.id), firstSort, filter);
+  const settings = useTableSettings(
+    columns.map((column) => column.id),
+    firstSort,
+    filter,
+  );
   const { sort } = settings;
-  // The table keeps the text typed, because the address changes a moment after each key press.
-  // It follows the address only when something else changed it, such as going back.
-  const { typed, visit } = settings;
-  const [text, setText] = useState(settings.search);
-  useEffect(() => {
-    if (!typed) setText(settings.search);
-  }, [visit, typed, settings.search]);
+  const [text, setText] = useSearchText(settings);
   const search = text.trim();
   // A new search starts from the first page, before the address says so
   const page = text === settings.search ? settings.page : 1;
@@ -168,13 +180,21 @@ export function DataTable<Row extends { id: number; name: string }>(props: Props
       </div>
 
       {matches === 0 && !search ? (
-        <Notice icon={SearchX} title={`No ${chosen?.noun} yet`} text={`They'll show here once a ${one} has this status.`}>
+        <Notice
+          icon={SearchX}
+          title={`No ${chosen?.noun} yet`}
+          text={`They'll show here once a ${one} has this status.`}
+        >
           <Button look="plain" onClick={() => settings.setFilter('')}>
             Show all {many}
           </Button>
         </Notice>
       ) : matches === 0 ? (
-        <Notice icon={SearchX} title={`No ${chosen?.noun ?? many} match “${search}”`} text="Check the spelling, or try part of a word.">
+        <Notice
+          icon={SearchX}
+          title={`No ${chosen?.noun ?? many} match “${search}”`}
+          text="Check the spelling, or try part of a word."
+        >
           <Button look="plain" onClick={settings.clearSearch}>
             Clear search
           </Button>
@@ -292,7 +312,12 @@ interface RowProps<Row> {
 }
 
 /** Remembered, so that a search or sort draws only the rows that weren't there before (S5). */
-const TableRow = memo(function TableRow<Row extends { id: number; name: string }>({ row, columns, onEdit, onDelete }: RowProps<Row>) {
+const TableRow = memo(function TableRow<Row extends { id: number; name: string }>({
+  row,
+  columns,
+  onEdit,
+  onDelete,
+}: RowProps<Row>) {
   return (
     <tr className="border-t border-hairline hover:bg-page/60">
       {columns.map((column) => {

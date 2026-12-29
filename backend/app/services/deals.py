@@ -7,6 +7,8 @@ always the same. Call these inside `db.changing`, so a change is saved whole or 
 from datetime import date
 from typing import Any
 
+from sqlalchemy import Connection
+
 from app import clock
 from app.errors import Conflict, InvalidInput
 from app.queries import deals as deal_queries
@@ -14,7 +16,6 @@ from app.queries import records
 from app.services.links import check_links
 from app.stages import CLOSED_STAGES, USUAL_PROBABILITY, Stage
 from app.tables import activities, contacts, deals
-from sqlalchemy import Connection
 
 
 def add_deal(connection: Connection, values: dict[str, Any]) -> int:
@@ -23,7 +24,9 @@ def add_deal(connection: Connection, values: dict[str, Any]) -> int:
     typed = {name: value for name, value in values.items() if value is not None}
     stage = Stage(typed.get("stage", Stage.NEW))
     # A deal added straight to Won or Lost was never in an open stage, so it counts from New.
-    deal = {"last_open_stage": Stage.NEW} | _enter_stage(None, stage, typed)
+    deal: dict[str, Any] = {"last_open_stage": Stage.NEW} | _enter_stage(
+        None, stage, typed
+    )
     _check_closed(deal)
 
     deal_id = records.add(connection, deals, deal | {"position": 0})

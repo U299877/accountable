@@ -4,7 +4,6 @@ from statistics import median
 from time import perf_counter
 
 import pytest
-
 from app.db import changing
 from tests.big_data import ACTIVITIES, RECORDS, fill
 
@@ -20,7 +19,8 @@ def full(client, engine):
 
 def test_every_answer_is_quick_with_the_most_data(full):
     listed = {
-        kind: full.get(f"/api/{kind}").json() for kind in ("organizations", "contacts", "deals")
+        kind: full.get(f"/api/{kind}").json()
+        for kind in ("organizations", "contacts", "deals")
     }
     assert {len(rows) for rows in listed.values()} == {RECORDS}
     organization, contact, deal = (rows[0]["id"] for rows in listed.values())
@@ -41,7 +41,11 @@ def test_every_answer_is_quick_with_the_most_data(full):
         "GET a deal's timeline": ("GET", f"/deals/{deal}/timeline", None),
         "POST a deal": ("POST", "/deals", {"name": "New", "value_cents": 1}),
         "PATCH a contact": ("PATCH", f"/contacts/{contact}", {"name": "Changed"}),
-        "PATCH an activity": ("PATCH", f"/activities/{entry}", {"description": "Changed"}),
+        "PATCH an activity": (
+            "PATCH",
+            f"/activities/{entry}",
+            {"description": "Changed"},
+        ),
         "POST an activity": ("POST", "/activities", note),
         "Move a deal": ("POST", f"/deals/{deal}/move", top),
     }

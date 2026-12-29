@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-
 from app.errors import Conflict
 from app.queries.lists import on_board
 from app.services.deals import edit_deal, move_deal
@@ -37,7 +36,9 @@ def test_moving_within_a_column(connection, cards, card, above, expected):
     assert "".join(column(connection, "new")) == expected
 
 
-@pytest.mark.parametrize(("above", "expected"), [("X", "BXY"), ("Y", "XBY"), (None, "XYB")])
+@pytest.mark.parametrize(
+    ("above", "expected"), [("X", "BXY"), ("Y", "XBY"), (None, "XYB")]
+)
 def test_moving_to_another_column(connection, cards, above, expected):
     move_deal(connection, cards["B"], Stage.PROPOSAL, cards.get(above))
     assert "".join(column(connection, "proposal")) == expected
@@ -74,7 +75,9 @@ def test_only_the_moved_deal_counts_as_changed(connection, cards, set_today):
 
 
 def shown(connection, stage, today=TODAY):
-    return "".join(card["name"] for card in on_board(connection, today) if card["stage"] == stage)
+    return "".join(
+        card["name"] for card in on_board(connection, today) if card["stage"] == stage
+    )
 
 
 @pytest.fixture

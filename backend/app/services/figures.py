@@ -5,10 +5,9 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Connection
-
 from app.queries import deals as deal_queries
 from app.stages import OPEN_STAGES, Stage
+from sqlalchemy import Connection
 
 
 def is_late(stage: str, close_date: date | None, today: date) -> bool:
@@ -39,7 +38,10 @@ def totals(deals: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "count": len(deals),
         "value_cents": sum(deal["value_cents"] for deal in deals),
         "expected_cents": sum(
-            (expected_cents(deal["value_cents"], deal["probability"]) for deal in deals),
+            (
+                expected_cents(deal["value_cents"], deal["probability"])
+                for deal in deals
+            ),
             Decimal(0),
         ),
     }
@@ -57,7 +59,8 @@ def last_months(today: date, number: int) -> list[date]:
 def won_by_month(connection: Connection, today: date) -> list[dict[str, Any]]:
     """The deals won in each of the last 12 months, by close date. Empty months are zero."""
     months = {
-        month: {"month": month, "count": 0, "value_cents": 0} for month in last_months(today, 12)
+        month: {"month": month, "count": 0, "value_cents": 0}
+        for month in last_months(today, 12)
     }
     for close_date, value_cents in deal_queries.won_since(connection, min(months)):
         # Only a clock that has gone back could put a win after this month.

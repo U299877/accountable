@@ -2,10 +2,9 @@
 
 from typing import Any
 
-from sqlalchemy import Connection
-
 from app.queries import records
 from app.tables import organizations
+from sqlalchemy import Connection
 
 
 def add_organization(connection: Connection, values: dict[str, Any]) -> int:

@@ -7,8 +7,6 @@ always the same. Call these inside `db.changing`, so a change is saved whole or 
 from datetime import date
 from typing import Any
 
-from sqlalchemy import Connection
-
 from app import clock
 from app.errors import Conflict, InvalidInput
 from app.queries import deals as deal_queries
@@ -16,6 +14,7 @@ from app.queries import records
 from app.services.links import check_links
 from app.stages import CLOSED_STAGES, USUAL_PROBABILITY, Stage
 from app.tables import activities, contacts, deals
+from sqlalchemy import Connection
 
 
 def add_deal(connection: Connection, values: dict[str, Any]) -> int:
@@ -46,7 +45,9 @@ def edit_deal(connection: Connection, deal_id: int, changes: dict[str, Any]) -> 
         _place(connection, deal_id, stage, at_top=True)
 
 
-def move_deal(connection: Connection, deal_id: int, stage: Stage, before_id: int | None) -> None:
+def move_deal(
+    connection: Connection, deal_id: int, stage: Stage, before_id: int | None
+) -> None:
     """Drops a card above another one, or at the end of the column if `before_id` is None."""
     before = records.get(connection, deals, deal_id)
     if stage != before["stage"]:
@@ -54,7 +55,9 @@ def move_deal(connection: Connection, deal_id: int, stage: Stage, before_id: int
     _place(connection, deal_id, stage, before_id)
 
 
-def _enter_stage(old: Stage | None, new: Stage, typed: dict[str, Any]) -> dict[str, Any]:
+def _enter_stage(
+    old: Stage | None, new: Stage, typed: dict[str, Any]
+) -> dict[str, Any]:
     """The fields to save when a deal enters a stage. Anything typed at the same time wins."""
     values: dict[str, Any] = {"stage": new, "probability": USUAL_PROBABILITY[new]}
     if new in CLOSED_STAGES:
@@ -66,14 +69,20 @@ def _enter_stage(old: Stage | None, new: Stage, typed: dict[str, Any]) -> dict[s
     return values | typed | {"stage": new}
 
 
-def _save(connection: Connection, before: dict[str, Any], changes: dict[str, Any]) -> None:
+def _save(
+    connection: Connection, before: dict[str, Any], changes: dict[str, Any]
+) -> None:
     """Saves changes to a deal, with everything that comes with a change of stage."""
     after = before | changes
     _check_closed(after)
-    records.change(connection, deals, before["id"], changes | {"probability": after["probability"]})
+    records.change(
+        connection, deals, before["id"], changes | {"probability": after["probability"]}
+    )
     if after["stage"] == before["stage"]:
         return
-    _record_stage_change(connection, before["id"], Stage(before["stage"]), Stage(after["stage"]))
+    _record_stage_change(
+        connection, before["id"], Stage(before["stage"]), Stage(after["stage"])
+    )
     if after["stage"] == Stage.WON:
         _make_customer(connection, after["contact_id"])
 
@@ -89,11 +98,14 @@ def _check_closed(deal: dict[str, Any]) -> None:
         raise InvalidInput("close_date", f"A deal in {stage.label} needs a close date.")
     if close_date > clock.today():
         raise InvalidInput(
-            "close_date", f"The close date of a deal in {stage.label} can't be in the future."
+            "close_date",
+            f"The close date of a deal in {stage.label} can't be in the future.",
         )
 
 
-def _record_stage_change(connection: Connection, deal_id: int, old: Stage, new: Stage) -> None:
+def _record_stage_change(
+    connection: Connection, deal_id: int, old: Stage, new: Stage
+) -> None:
     records.add(
         connection,
         activities,
@@ -130,7 +142,9 @@ def _place(
     elif before_id in order:
         index = order.index(before_id)
     else:
-        raise Conflict("The board has changed since you opened it, so the deal wasn't moved.")
+        raise Conflict(
+            "The board has changed since you opened it, so the deal wasn't moved."
+        )
     order.insert(index, deal_id)
     deal_queries.set_positions(
         connection,

@@ -2,7 +2,6 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
-
 from app.services.deals import move_deal
 from app.services.figures import expected_cents, funnel, is_late
 from app.stages import Stage
@@ -77,5 +76,11 @@ def test_h5_the_funnel_adds_up_values_whatever_the_dates(connection):
     new_deal(connection, "won", value_cents=100, close_date=TODAY - timedelta(days=900))
     new_deal(connection, "proposal", value_cents=20)
     new_deal(connection, "new", value_cents=3)
-    assert [step["value_cents"] for step in funnel(connection)] == [123, 120, 120, 100, 100]
+    assert [step["value_cents"] for step in funnel(connection)] == [
+        123,
+        120,
+        120,
+        100,
+        100,
+    ]
     assert reached(connection) == [3, 2, 2, 1, 1]

@@ -7,8 +7,6 @@ import sys
 from datetime import timedelta
 from random import Random
 
-from sqlalchemy import Connection, insert
-
 from app import clock
 from app.config import DEFAULT_DATABASE, database_path
 from app.db import changing, make_engine
@@ -16,6 +14,7 @@ from app.seed import replace_everything
 from app.services.figures import last_months
 from app.stages import CLOSED_STAGES, USUAL_PROBABILITY, Stage
 from app.tables import activities, contacts, deals, organizations
+from sqlalchemy import Connection, insert
 
 RECORDS = 500
 ACTIVITIES = 5_000
@@ -83,15 +82,19 @@ def fill(connection: Connection) -> None:
             {
                 "type": random.choice(["note", "call", "email"]),
                 # The first contact has a very long timeline
-                "contact_id": (contact_ids[0] if n < 1_000 else random.choice(contact_ids))
-                if n % 2
-                else None,
+                "contact_id": (
+                    (contact_ids[0] if n < 1_000 else random.choice(contact_ids))
+                    if n % 2
+                    else None
+                ),
                 "deal_id": None if n % 2 else random.choice(deal_ids),
                 "description": f"Activity {n}. " + "What was said. " * 8,
                 "occurred_at": now - timedelta(minutes=random.randint(0, minutes)),
-                "follow_up_date": today + timedelta(days=random.randint(-30, 60))
-                if n % 10 < 2
-                else None,
+                "follow_up_date": (
+                    today + timedelta(days=random.randint(-30, 60))
+                    if n % 10 < 2
+                    else None
+                ),
                 "done": n % 10 == 0,
             }
             for n in range(ACTIVITIES)

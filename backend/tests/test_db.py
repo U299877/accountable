@@ -4,15 +4,14 @@ from datetime import UTC, datetime, timedelta, timezone
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import inspect, select
-from sqlalchemy.exc import IntegrityError
-
 from app import clock
 from app.db import changing, make_engine, migrate
 from app.queries import records
 from app.services.deals import move_deal
 from app.stages import Stage
 from app.tables import activities, contacts, deals, metadata, organizations
+from sqlalchemy import inspect, select
+from sqlalchemy.exc import IntegrityError
 from tests.helpers import column, new_contact, new_deal, new_organization
 
 NOW = datetime(2027, 3, 10, 12, tzinfo=UTC)
@@ -34,7 +33,8 @@ def test_the_migrations_and_the_tables_have_the_same_checks(connection, tmp_path
     def checks(target):
         return {
             name: sorted(
-                (c["name"], c["sqltext"]) for c in inspect(target).get_check_constraints(name)
+                (c["name"], c["sqltext"])
+                for c in inspect(target).get_check_constraints(name)
             )
             for name in metadata.tables
         }
@@ -96,13 +96,17 @@ def test_moments_come_back_in_utc_and_need_a_time_zone(connection):
     budapest = timezone(timedelta(hours=1))
     contact = new_contact(connection)
     values = NOTE | {"contact_id": contact}
-    records.add(connection, activities, values | {"occurred_at": NOW.astimezone(budapest)})
+    records.add(
+        connection, activities, values | {"occurred_at": NOW.astimezone(budapest)}
+    )
     saved = connection.scalar(select(activities.c.occurred_at))
     assert saved == NOW
     assert saved.utcoffset() == timedelta(0)
 
     with pytest.raises(Exception, match="time zone"):
-        records.add(connection, activities, values | {"occurred_at": NOW.replace(tzinfo=None)})
+        records.add(
+            connection, activities, values | {"occurred_at": NOW.replace(tzinfo=None)}
+        )
 
 
 def test_a_deleted_records_id_is_not_used_again(connection):

@@ -9,9 +9,6 @@ from collections import defaultdict
 from datetime import UTC, date, datetime, time, timedelta
 from random import Random
 
-from sqlalchemy import Connection, Engine, Table, delete, insert
-from sqlalchemy.exc import OperationalError
-
 from app import clock, sample_data
 from app.config import database_path
 from app.db import changing, is_new, make_engine, migrate
@@ -19,6 +16,8 @@ from app.queries import records
 from app.services.figures import last_months
 from app.stages import CLOSED_STAGES, OPEN_STAGES, USUAL_PROBABILITY, Stage
 from app.tables import activities, contacts, deals, organizations
+from sqlalchemy import Connection, Engine, Table, delete, insert
+from sqlalchemy.exc import OperationalError
 
 ACTIVITIES = 200
 
@@ -101,7 +100,9 @@ class _SampleData:
             )
 
     def _add_contacts(self) -> None:
-        for number, (name, job_title, organization, status) in enumerate(sample_data.CONTACTS):
+        for number, (name, job_title, organization, status) in enumerate(
+            sample_data.CONTACTS
+        ):
             place = f"{_web_name(organization)}." if organization else ""
             self.contacts_at[organization].append(name)
             self.contact_ids[name] = self._insert(
@@ -113,17 +114,32 @@ class _SampleData:
                     # Numbers from 555-0100 to 555-0199 are kept for fiction.
                     "phone": f"({206 + number % 5 * 101}) 555-01{number:02}",
                     "job_title": job_title,
-                    "organization_id": organization and self.organization_ids[organization],
+                    "organization_id": organization
+                    and self.organization_ids[organization],
                     "status": status,
                 },
             )
 
     def _add_deals(self) -> None:
-        for name, organization, stage, value, close, probability, age in sample_data.OPEN_DEALS:
+        for (
+            name,
+            organization,
+            stage,
+            value,
+            close,
+            probability,
+            age,
+        ) in sample_data.OPEN_DEALS:
             path = OPEN_STAGES[: OPEN_STAGES.index(Stage(stage)) + 1]
             close_date = None if close is None else self._day(close)
             self._add_deal(
-                name, organization, value, path, self._day(-age), close_date, probability
+                name,
+                organization,
+                value,
+                path,
+                self._day(-age),
+                close_date,
+                probability,
             )
 
         months = last_months(self.today, 12)[::-1]
@@ -145,13 +161,17 @@ class _SampleData:
             for name, organization, value, month, path in closed
         ]
         # The latest is at the top of its column
-        for close_date, (name, organization, value, path) in sorted(dated, reverse=True):
+        for close_date, (name, organization, value, path) in sorted(
+            dated, reverse=True
+        ):
             added = close_date - timedelta(days=self.random.randint(30, 80))
             self._add_deal(name, organization, value, path, added, close_date)
 
     def _day_in(self, month: date) -> date:
         """A day in a month, but not after today."""
-        last = min(self.today, (month + timedelta(days=31)).replace(day=1) - timedelta(days=1))
+        last = min(
+            self.today, (month + timedelta(days=31)).replace(day=1) - timedelta(days=1)
+        )
         return month + timedelta(days=self.random.randint(0, (last - month).days))
 
     def _add_deal(
@@ -176,7 +196,8 @@ class _SampleData:
         end = close_date if closed else self.today
         gaps = len(path) - 1 if closed else len(path)
         moments = [
-            self._moment(added + (end - added) * number // gaps) for number in range(len(path))
+            self._moment(added + (end - added) * number // gaps)
+            for number in range(len(path))
         ]
         deal_id = self._insert(
             deals,
@@ -189,7 +210,9 @@ class _SampleData:
                 "last_open_stage": path[-2] if closed else stage,
                 "position": self.places[stage],
                 "value_cents": round(value * 100),
-                "probability": USUAL_PROBABILITY[stage] if probability is None else probability,
+                "probability": (
+                    USUAL_PROBABILITY[stage] if probability is None else probability
+                ),
                 "close_date": close_date,
             },
         )
@@ -197,7 +220,10 @@ class _SampleData:
         self.deals[name] = (deal_id, contact, added, end)
         if stage == Stage.WON:
             records.change(
-                self.connection, contacts, self.contact_ids[contact], {"status": "customer"}
+                self.connection,
+                contacts,
+                self.contact_ids[contact],
+                {"status": "customer"},
             )
         for old, new, moment in zip(path, path[1:], moments[1:], strict=False):
             self._add_entry(
@@ -209,10 +235,21 @@ class _SampleData:
                 to_stage=new,
             )
 
-    def _add_entry(self, kind: str, description: str, moment: datetime, **values) -> None:
-        blank = dict.fromkeys(("contact_id", "deal_id", "from_stage", "to_stage", "follow_up_date"))
-        entry = {"type": kind, "description": description, "occurred_at": moment, "done": False}
-        self.entries.append(blank | entry | {"created_at": moment, "updated_at": moment} | values)
+    def _add_entry(
+        self, kind: str, description: str, moment: datetime, **values
+    ) -> None:
+        blank = dict.fromkeys(
+            ("contact_id", "deal_id", "from_stage", "to_stage", "follow_up_date")
+        )
+        entry = {
+            "type": kind,
+            "description": description,
+            "occurred_at": moment,
+            "done": False,
+        }
+        self.entries.append(
+            blank | entry | {"created_at": moment, "updated_at": moment} | values
+        )
 
     def _add_activities(self) -> None:
         for kind, owner, description, day, follow_up, done in sample_data.HAND_WRITTEN:
@@ -221,7 +258,11 @@ class _SampleData:
                 kind,
                 description,
                 self._moment(self._day(day)),
-                **({"deal_id": deal[0]} if deal else {"contact_id": self.contact_ids[owner]}),
+                **(
+                    {"deal_id": deal[0]}
+                    if deal
+                    else {"contact_id": self.contact_ids[owner]}
+                ),
                 follow_up_date=None if follow_up is None else self._day(follow_up),
                 done=done,
             )
@@ -239,7 +280,9 @@ class _SampleData:
         for number in range(ACTIVITIES - len(sample_data.HAND_WRITTEN)):
             person, owner, first, last = owners[number % len(owners)]
             kind = kinds[number % len(kinds)]
-            choices = [text for text in sample_data.EVERYDAY[kind] if text not in used[person]]
+            choices = [
+                text for text in sample_data.EVERYDAY[kind] if text not in used[person]
+            ]
             description = self.random.choice(choices)
             used[person].add(description)
             day = first + timedelta(days=self.random.randint(0, (last - first).days))
@@ -258,7 +301,9 @@ def _describe_records(connection: Connection) -> str:
             "organization": records.count(connection, organizations),
             "contact": records.count(connection, contacts),
             "deal": records.count(connection, deals),
-            "activity": records.count(connection, activities, activities.c.type != "stage_change"),
+            "activity": records.count(
+                connection, activities, activities.c.type != "stage_change"
+            ),
         }
     many = {"activity": "activities"}
     words = [
@@ -286,7 +331,11 @@ def main(arguments: list[str] | None = None) -> int:
     try:
         with engine.connect() as connection:
             existing = _describe_records(connection)
-        then = "Nothing will replace them." if options.empty else "Sample data will replace them."
+        then = (
+            "Nothing will replace them."
+            if options.empty
+            else "Sample data will replace them."
+        )
         print(f"This permanently removes every record: {existing}.\n{then}")
         if not options.yes and not _agreed("Type yes to go ahead: "):
             print("Nothing was changed.")
@@ -298,7 +347,10 @@ def main(arguments: list[str] | None = None) -> int:
         return 1
     finally:
         engine.dispose()
-    print("Done. " + ("There are no records." if options.empty else "The sample data is ready."))
+    print(
+        "Done. "
+        + ("There are no records." if options.empty else "The sample data is ready.")
+    )
     return 0
 
 

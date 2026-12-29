@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime
 
+from app import clock
+from app.stages import CLOSED_STAGES, OPEN_STAGES, Stage
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -18,9 +20,6 @@ from sqlalchemy import (
     TypeDecorator,
     false,
 )
-
-from app import clock
-from app.stages import CLOSED_STAGES, OPEN_STAGES, Stage
 
 CONTACT_STATUSES = ("lead", "qualified", "customer")
 ACTIVITY_TYPES = ("note", "call", "email", "stage_change")
@@ -94,7 +93,9 @@ contacts = Table(
     *_timestamps(),
     sqlite_autoincrement=True,
 )
-contacts.append_constraint(CheckConstraint(contacts.c.status.in_(CONTACT_STATUSES), name="status"))
+contacts.append_constraint(
+    CheckConstraint(contacts.c.status.in_(CONTACT_STATUSES), name="status")
+)
 
 deals = Table(
     "deals",
@@ -116,7 +117,9 @@ deals = Table(
 )
 for _name, _rule in {
     "stage": deals.c.stage.in_([stage.value for stage in Stage]),
-    "last_open_stage": deals.c.last_open_stage.in_([stage.value for stage in OPEN_STAGES]),
+    "last_open_stage": deals.c.last_open_stage.in_(
+        [stage.value for stage in OPEN_STAGES]
+    ),
     "value_cents": deals.c.value_cents >= 0,
     "probability": deals.c.probability.between(0, 100),
     "closed_has_date": deals.c.stage.not_in([stage.value for stage in CLOSED_STAGES])

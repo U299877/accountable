@@ -3,11 +3,10 @@
 from datetime import timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app import db
 from app.main import app
 from app.routes import overviews
+from fastapi.testclient import TestClient
 from tests.conftest import TODAY
 
 KINDS = ["organizations", "contacts", "deals"]
@@ -38,7 +37,9 @@ def test_add_read_change_and_delete(client, kind):
 
 
 def test_every_record_field_is_saved_and_only_sent_ones_change(client):
-    acme = add(client, "organizations", website="https://acme.example.com", industry="Tools")
+    acme = add(
+        client, "organizations", website="https://acme.example.com", industry="Tools"
+    )
     client.patch(f"/api/organizations/{acme['id']}", json={"notes": "Hello"})
     saved = client.get(f"/api/organizations/{acme['id']}").json()
     assert (saved["website"], saved["industry"], saved["notes"]) == (
@@ -57,7 +58,9 @@ def test_every_record_field_is_saved_and_only_sent_ones_change(client):
     ada = add(client, "contacts", **values)
     assert ada.items() >= values.items()
     assert ada["organization_name"] == "Test"
-    cleared = client.patch(f"/api/contacts/{ada['id']}", json={"organization_id": None}).json()
+    cleared = client.patch(
+        f"/api/contacts/{ada['id']}", json={"organization_id": None}
+    ).json()
     assert (cleared["organization_id"], cleared["organization_name"]) == (None, None)
     assert cleared["email"] == "ada@example.com"
 
@@ -85,7 +88,13 @@ def test_the_organization_table_counts_only_open_deals(client):
     add(client, "organizations", name="Zero")
     for _ in range(3):
         add(client, "contacts", organization_id=acme)
-    for stage, value in (("new", 100), ("proposal", 20), ("won", 3), ("won", 4), ("lost", 5)):
+    for stage, value in (
+        ("new", 100),
+        ("proposal", 20),
+        ("won", 3),
+        ("won", 4),
+        ("lost", 5),
+    ):
         add(client, "deals", organization_id=acme, stage=stage, value_cents=value)
 
     rows = client.get("/api/organizations").json()
@@ -95,7 +104,11 @@ def test_the_organization_table_counts_only_open_deals(client):
         ("Zero", 0, 0, 0),
     ]
     page = client.get(f"/api/organizations/{acme}").json()
-    assert (len(page["contacts"]), len(page["deals"]), page["won_value_cents"]) == (3, 5, 7)
+    assert (len(page["contacts"]), len(page["deals"]), page["won_value_cents"]) == (
+        3,
+        5,
+        7,
+    )
     assert page["links"] == {"contacts": 3, "deals": 5}
 
 
@@ -104,7 +117,9 @@ def test_a_contact_page_has_its_deals_and_delete_counts(client):
     deal = add(client, "deals", contact_id=ada)["id"]
     add(client, "deals", contact_id=other)
     for owner in ({"contact_id": ada}, {"contact_id": ada}, {"deal_id": deal}):
-        client.post("/api/activities", json={"type": "note", "description": "Hi"} | owner)
+        client.post(
+            "/api/activities", json={"type": "note", "description": "Hi"} | owner
+        )
     page = client.get(f"/api/contacts/{ada}").json()
     assert [row["id"] for row in page["deals"]] == [deal]
     assert page["links"] == {"deals": 1, "activities": 2}
@@ -120,7 +135,9 @@ def test_late_deals_are_marked(client):
 def test_moving_a_deal(client):
     first = add(client, "deals", name="First", stage="proposal")["id"]
     deal = add(client, "deals", name="Moved", close_date="2027-05-01")["id"]
-    move = client.post(f"/api/deals/{deal}/move", json={"stage": "proposal", "before_id": first})
+    move = client.post(
+        f"/api/deals/{deal}/move", json={"stage": "proposal", "before_id": first}
+    )
     assert (move.status_code, move.json()["stage"], move.json()["probability"]) == (
         200,
         "proposal",
@@ -129,7 +146,9 @@ def test_moving_a_deal(client):
     proposal = client.get("/api/pipeline").json()["columns"][2]
     assert [card["name"] for card in proposal["deals"]] == ["Moved", "First"]
 
-    clash = client.post(f"/api/deals/{first}/move", json={"stage": "won", "before_id": deal})
+    clash = client.post(
+        f"/api/deals/{first}/move", json={"stage": "won", "before_id": deal}
+    )
     assert clash.status_code == 409
     assert clash.json()["field"] is None
     assert client.get(f"/api/deals/{first}").json()["stage"] == "proposal"
@@ -149,11 +168,17 @@ def test_changing_a_stage_by_form_follows_the_rules(client):
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_record_that_does_not_exist_is_not_found(client, kind, record_id):
     address = f"/api/{kind}/{record_id}"
-    answers = [client.get(address), client.patch(address, json={}), client.delete(address)]
+    answers = [
+        client.get(address),
+        client.patch(address, json={}),
+        client.delete(address),
+    ]
     if kind != "organizations":
         answers.append(client.get(f"{address}/timeline"))
     if kind == "deals":
-        answers.append(client.post(f"{address}/move", json={"stage": "won", "before_id": None}))
+        answers.append(
+            client.post(f"{address}/move", json={"stage": "won", "before_id": None})
+        )
     for answer in answers:
         assert answer.status_code == 404
         assert answer.json() == {
@@ -180,7 +205,9 @@ def test_a_change_is_saved_before_the_answer_is_sent(client, monkeypatch):
     from contextlib import contextmanager
 
     monkeypatch.setattr(db, "changing", contextmanager(failing))
-    with TestClient(app, base_url="http://localhost", raise_server_exceptions=False) as quiet:
+    with TestClient(
+        app, base_url="http://localhost", raise_server_exceptions=False
+    ) as quiet:
         response = quiet.post("/api/organizations", json={"name": "Lost"})
         assert response.status_code == 500
         assert "secret" not in response.text
@@ -193,7 +220,9 @@ def test_unexpected_errors_hide_their_details(engine, monkeypatch):
         raise RuntimeError("secret detail")
 
     monkeypatch.setattr(overviews.views, "dashboard", fail)
-    with TestClient(app, base_url="http://localhost", raise_server_exceptions=False) as quiet:
+    with TestClient(
+        app, base_url="http://localhost", raise_server_exceptions=False
+    ) as quiet:
         response = quiet.get("/api/dashboard")
     assert response.status_code == 500
     assert "secret" not in response.text
@@ -206,10 +235,14 @@ def test_changes_survive_a_restart(client, engine):
     assert [row["name"] for row in rows] == ["Still here"]
 
 
-@pytest.mark.parametrize("kind", ["text/plain", "application/x-www-form-urlencoded", None])
+@pytest.mark.parametrize(
+    "kind", ["text/plain", "application/x-www-form-urlencoded", None]
+)
 def test_changes_must_be_json(client, kind):
     headers = {"content-type": kind} if kind else {}
-    response = client.post("/api/organizations", content='{"name": "Sneaky"}', headers=headers)
+    response = client.post(
+        "/api/organizations", content='{"name": "Sneaky"}', headers=headers
+    )
     assert response.status_code == 415
     assert client.get("/api/organizations").json() == []
 
@@ -217,7 +250,9 @@ def test_changes_must_be_json(client, kind):
 def test_a_broken_request_is_refused(client):
     for content in ("{", "[]", '"text"', "null", ""):
         response = client.post(
-            "/api/organizations", content=content, headers={"content-type": "application/json"}
+            "/api/organizations",
+            content=content,
+            headers={"content-type": "application/json"},
         )
         assert response.status_code == 422
         assert response.json()["field"] is None

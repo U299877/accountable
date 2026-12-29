@@ -2,11 +2,10 @@
 
 from typing import Any
 
-from fastapi import APIRouter
-
 from app import schemas
 from app.routes.connections import Changing, Reading, RecordPath
 from app.services import deleting, organizations, views
+from fastapi import APIRouter
 
 router = APIRouter(prefix="/api/organizations", tags=["Organizations"])
 
@@ -18,7 +17,9 @@ def list_organizations(connection: Reading) -> Any:
 
 @router.post("", status_code=201, response_model=schemas.OrganizationDetails)
 def add_organization(connection: Changing, new: schemas.NewOrganization) -> Any:
-    return views.organization(connection, organizations.add_organization(connection, new.sent()))
+    return views.organization(
+        connection, organizations.add_organization(connection, new.sent())
+    )
 
 
 @router.get("/{organization_id}", response_model=schemas.OrganizationDetails)
@@ -28,7 +29,9 @@ def get_organization(connection: Reading, organization_id: RecordPath) -> Any:
 
 @router.patch("/{organization_id}", response_model=schemas.OrganizationDetails)
 def edit_organization(
-    connection: Changing, organization_id: RecordPath, changes: schemas.OrganizationChanges
+    connection: Changing,
+    organization_id: RecordPath,
+    changes: schemas.OrganizationChanges,
 ) -> Any:
     organizations.edit_organization(connection, organization_id, changes.sent())
     return views.organization(connection, organization_id)

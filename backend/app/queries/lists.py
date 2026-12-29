@@ -3,10 +3,9 @@
 from datetime import date, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, Connection, Select, func, select
-
 from app.stages import OPEN_STAGES
 from app.tables import activities, contacts, deals, organizations
+from sqlalchemy import ColumnElement, Connection, Select, func, select
 
 # Won and Lost show only the deals closed in this many days.
 BOARD_DAYS = 90
@@ -18,7 +17,9 @@ def _rows(connection: Connection, statement: Select) -> list[Row]:
     return [dict(row) for row in connection.execute(statement).mappings()]
 
 
-def organization_rows(connection: Connection, *conditions: ColumnElement[bool]) -> list[Row]:
+def organization_rows(
+    connection: Connection, *conditions: ColumnElement[bool]
+) -> list[Row]:
     people = (
         select(contacts.c.organization_id, func.count().label("number"))
         .group_by(contacts.c.organization_id)
@@ -100,7 +101,9 @@ def entries(
 ) -> list[Row]:
     """Activities and stage changes, newest first."""
     order = (activities.c.occurred_at.desc(), activities.c.id.desc())
-    return _rows(connection, _entries().where(*conditions).order_by(*order).limit(limit))
+    return _rows(
+        connection, _entries().where(*conditions).order_by(*order).limit(limit)
+    )
 
 
 def open_follow_ups(connection: Connection) -> list[Row]:

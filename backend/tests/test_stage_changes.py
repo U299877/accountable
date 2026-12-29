@@ -3,7 +3,6 @@
 from datetime import date, timedelta
 
 import pytest
-
 from app import clock
 from app.db import changing
 from app.errors import InvalidInput, RecordNotFound
@@ -31,7 +30,9 @@ both_ways = pytest.mark.parametrize("change", [drag, use_form])
 
 @both_ways
 @pytest.mark.parametrize(("stage", "probability"), USUAL)
-def test_d1_a_deal_takes_its_new_stages_probability(connection, change, stage, probability):
+def test_d1_a_deal_takes_its_new_stages_probability(
+    connection, change, stage, probability
+):
     start = "proposal" if stage == "new" else "new"
     deal_id = new_deal(connection, start, probability=42)
     change(connection, deal_id, stage)
@@ -108,7 +109,9 @@ def test_d4_winning_works_without_a_contact_and_losing_changes_none(connection, 
     assert status(connection, ada) == "lead"
 
 
-def test_d4_a_contact_chosen_while_winning_is_the_one_who_becomes_a_customer(connection):
+def test_d4_a_contact_chosen_while_winning_is_the_one_who_becomes_a_customer(
+    connection,
+):
     ada, grace = new_contact(connection), new_contact(connection, "Grace")
     deal_id = new_deal(connection, contact_id=ada)
     edit_deal(connection, deal_id, {"stage": "won", "contact_id": grace})
@@ -124,7 +127,11 @@ def test_d4_a_new_contact_on_a_won_deal_is_not_changed(connection):
 
 def test_d5_what_is_typed_with_a_stage_change_wins(connection):
     deal_id = new_deal(connection, "won")
-    edit_deal(connection, deal_id, {"stage": "proposal", "probability": 50, "close_date": SOON})
+    edit_deal(
+        connection,
+        deal_id,
+        {"stage": "proposal", "probability": 50, "close_date": SOON},
+    )
     saved = deal(connection, deal_id)
     assert (saved["probability"], saved["close_date"]) == (50, SOON)
 
@@ -139,11 +146,16 @@ def test_d5_won_and_lost_have_fixed_probabilities(connection, stage, fixed):
     assert deal(connection, deal_id)["probability"] == fixed
     edit_deal(connection, deal_id, {"probability": 50})
     assert deal(connection, deal_id)["probability"] == fixed
-    assert deal(connection, new_deal(connection, stage, probability=50))["probability"] == fixed
+    assert (
+        deal(connection, new_deal(connection, stage, probability=50))["probability"]
+        == fixed
+    )
 
 
 @pytest.mark.parametrize(("stage", "probability"), USUAL)
-def test_d6_a_deal_added_at_a_stage_follows_the_same_rules(connection, stage, probability):
+def test_d6_a_deal_added_at_a_stage_follows_the_same_rules(
+    connection, stage, probability
+):
     ada = new_contact(connection)
     saved = deal(connection, new_deal(connection, stage, contact_id=ada))
     closed = stage in ("won", "lost")
@@ -155,7 +167,11 @@ def test_d6_a_deal_added_at_a_stage_follows_the_same_rules(connection, stage, pr
 def test_d6_a_deal_starts_as_new_and_keeps_what_was_typed(connection):
     typed = {"name": "D", "value_cents": 1, "probability": 0, "close_date": SOON}
     saved = deal(connection, add_deal(connection, typed))
-    assert (saved["stage"], saved["probability"], saved["close_date"]) == ("new", 0, SOON)
+    assert (saved["stage"], saved["probability"], saved["close_date"]) == (
+        "new",
+        0,
+        SOON,
+    )
 
 
 def test_d6_a_deal_cannot_be_added_as_won_in_the_future(connection):
@@ -213,4 +229,6 @@ def test_today_comes_from_the_clock(connection, set_today):
     deal_id = new_deal(connection)
     set_today(date(2027, 12, 31))
     drag(connection, deal_id, "won")
-    assert deal(connection, deal_id)["close_date"] == clock.today() == date(2027, 12, 31)
+    assert (
+        deal(connection, deal_id)["close_date"] == clock.today() == date(2027, 12, 31)
+    )

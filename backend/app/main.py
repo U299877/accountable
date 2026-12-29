@@ -2,14 +2,13 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from starlette.middleware.trustedhost import TrustedHostMiddleware
-
 from app.config import database_path
 from app.db import make_engine
 from app.problems import add_problem_handlers
 from app.routes import activities, contacts, deals, health, organizations, overviews
 from app.seed import prepare
+from fastapi import FastAPI
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 
 @asynccontextmanager

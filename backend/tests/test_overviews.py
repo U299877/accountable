@@ -5,7 +5,6 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
-
 from app.services.figures import last_months, won_by_month
 from app.stages import Stage
 from tests.conftest import TODAY
@@ -18,7 +17,9 @@ NOTHING = {"count": 0, "value_cents": 0, "expected_cents": 0}
 
 
 def add(client, **values):
-    response = client.post("/api/deals", json={"name": "D", "value_cents": 100} | values)
+    response = client.post(
+        "/api/deals", json={"name": "D", "value_cents": 100} | values
+    )
     assert response.status_code == 201
     return response.json()["id"]
 
@@ -30,7 +31,8 @@ def test_the_boards_figures_match_the_shared_examples(client, example):
     board = client.get("/api/pipeline").json()
     assert board["open"] == example["open"]
     figures = {
-        column["stage"]: {name: column[name] for name in NOTHING} for column in board["columns"]
+        column["stage"]: {name: column[name] for name in NOTHING}
+        for column in board["columns"]
     }
     assert figures == {stage: example["columns"].get(stage, NOTHING) for stage in Stage}
 
@@ -64,7 +66,14 @@ def test_the_last_twelve_months(today, first, last):
 
 
 def test_wins_count_in_the_month_they_closed(connection):
-    for day in ("2026-03-31", "2026-04-01", "2026-12-31", "2027-01-01", "2027-02-28", "2027-03-10"):
+    for day in (
+        "2026-03-31",
+        "2026-04-01",
+        "2026-12-31",
+        "2027-01-01",
+        "2027-02-28",
+        "2027-03-10",
+    ):
         new_deal(connection, "won", value_cents=5, close_date=date.fromisoformat(day))
     new_deal(connection, "lost", close_date=date(2027, 1, 1))
     counts = [month["count"] for month in won_by_month(connection, TODAY)]
@@ -75,10 +84,17 @@ def test_wins_count_in_the_month_they_closed(connection):
 def test_an_empty_dashboard_and_board(client):
     dashboard = client.get("/api/dashboard").json()
     assert dashboard["open"] == NOTHING
-    assert dashboard["won_this_month"] == {"month": "2027-03-01", "count": 0, "value_cents": 0}
+    assert dashboard["won_this_month"] == {
+        "month": "2027-03-01",
+        "count": 0,
+        "value_cents": 0,
+    }
     assert (len(dashboard["won_by_month"]), len(dashboard["funnel"])) == (12, 5)
     assert dashboard["follow_ups"] == dashboard["recent_activity"] == []
-    assert all(column["deals"] == [] for column in client.get("/api/pipeline").json()["columns"])
+    assert all(
+        column["deals"] == []
+        for column in client.get("/api/pipeline").json()["columns"]
+    )
 
 
 def test_the_dashboard_follows_a_win(client):
@@ -87,7 +103,10 @@ def test_the_dashboard_follows_a_win(client):
     client.post(f"/api/deals/{deal}/move", json={"stage": "won", "before_id": None})
     after = client.get("/api/dashboard").json()
     assert (before["open"]["count"], after["open"]["count"]) == (1, 0)
-    assert (before["won_this_month"]["count"], after["won_this_month"]["value_cents"]) == (0, 5_000)
+    assert (
+        before["won_this_month"]["count"],
+        after["won_this_month"]["value_cents"],
+    ) == (0, 5_000)
     assert [step["count"] for step in after["funnel"]] == [1, 1, 1, 1, 1]
     assert after["recent_activity"][0]["description"] == "Moved from Negotiation to Won"
     assert after["recent_activity"][0]["deal_name"] == "D"
@@ -104,10 +123,14 @@ def test_follow_ups_are_those_not_done_with_overdue_first(client):
         follow_up = {"follow_up_date": str(TODAY + timedelta(days=days)), "done": done}
         activity = {"type": "call", "description": text, "deal_id": deal}
         client.post("/api/activities", json=activity | follow_up)
-    client.post("/api/activities", json={"type": "note", "description": "none", "deal_id": deal})
+    client.post(
+        "/api/activities", json={"type": "note", "description": "none", "deal_id": deal}
+    )
 
     follow_ups = client.get("/api/dashboard").json()["follow_ups"]
-    assert [(entry["description"], entry["follow_up_state"]) for entry in follow_ups] == [
+    assert [
+        (entry["description"], entry["follow_up_state"]) for entry in follow_ups
+    ] == [
         ("overdue", "overdue"),
         ("today", "due_today"),
         ("later", "upcoming"),
@@ -120,4 +143,6 @@ def test_recent_activity_is_the_latest_ten(client):
         activity = {"type": "note", "description": str(number), "deal_id": deal}
         client.post("/api/activities", json=activity)
     recent = client.get("/api/dashboard").json()["recent_activity"]
-    assert [entry["description"] for entry in recent] == [str(n) for n in range(11, 1, -1)]
+    assert [entry["description"] for entry in recent] == [
+        str(n) for n in range(11, 1, -1)
+    ]

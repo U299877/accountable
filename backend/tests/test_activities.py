@@ -3,7 +3,6 @@
 from datetime import timedelta
 
 import pytest
-
 from app import clock
 from app.services.figures import follow_up_state
 from tests.conftest import TODAY
@@ -25,17 +24,25 @@ def ago(**time):
 
 
 def log(client, **values):
-    return client.post("/api/activities", json={"type": "note", "description": "Hi"} | values)
+    return client.post(
+        "/api/activities", json={"type": "note", "description": "Hi"} | values
+    )
 
 
 def descriptions(client, address):
-    return [entry["description"] for entry in client.get(f"/api/{address}/timeline").json()]
+    return [
+        entry["description"] for entry in client.get(f"/api/{address}/timeline").json()
+    ]
 
 
 def test_an_activity_starts_as_now_and_not_done(client, ada):
     entry = log(client, contact_id=ada).json()
     assert entry["occurred_at"] == clock.now().isoformat().replace("+00:00", "Z")
-    assert (entry["done"], entry["follow_up_date"], entry["follow_up_state"]) == (False, None, None)
+    assert (entry["done"], entry["follow_up_date"], entry["follow_up_state"]) == (
+        False,
+        None,
+        None,
+    )
     assert (entry["contact_name"], entry["deal_id"]) == ("Ada", None)
 
 
@@ -44,7 +51,10 @@ def test_an_activity_belongs_to_exactly_one_record(client, ada, deal):
     assert log(client, contact_id=ada, deal_id=deal).status_code == 422
     assert log(client, contact_id=99).json()["field"] == "contact_id"
     entry = log(client, contact_id=ada).json()["id"]
-    assert client.patch(f"/api/activities/{entry}", json={"deal_id": deal}).status_code == 422
+    assert (
+        client.patch(f"/api/activities/{entry}", json={"deal_id": deal}).status_code
+        == 422
+    )
 
 
 @pytest.mark.parametrize(
@@ -72,14 +82,24 @@ def test_wrong_input_names_the_field(client, ada, field, value):
 
 def test_an_activity_cannot_happen_in_the_future(client, ada):
     entry = log(client, contact_id=ada, occurred_at=ago(minutes=0)).json()["id"]
-    assert log(client, contact_id=ada, occurred_at=ago(minutes=-1)).json()["field"] == "occurred_at"
-    late = client.patch(f"/api/activities/{entry}", json={"occurred_at": ago(minutes=-1)})
+    assert (
+        log(client, contact_id=ada, occurred_at=ago(minutes=-1)).json()["field"]
+        == "occurred_at"
+    )
+    late = client.patch(
+        f"/api/activities/{entry}", json={"occurred_at": ago(minutes=-1)}
+    )
     assert late.json()["field"] == "occurred_at"
 
 
 def test_editing_and_deleting(client, ada):
     entry = log(client, contact_id=ada).json()["id"]
-    changes = {"type": "call", "description": "Rang", "follow_up_date": str(TODAY), "done": True}
+    changes = {
+        "type": "call",
+        "description": "Rang",
+        "follow_up_date": str(TODAY),
+        "done": True,
+    }
     changed = client.patch(f"/api/activities/{entry}", json=changes).json()
     assert changed.items() >= changes.items()
     assert changed["follow_up_state"] == "done"
@@ -89,9 +109,14 @@ def test_editing_and_deleting(client, ada):
 
 
 def test_a5_done_can_be_undone_and_goes_with_the_date(client, ada):
-    entry = log(client, contact_id=ada, follow_up_date=str(TODAY), done=True).json()["id"]
+    entry = log(client, contact_id=ada, follow_up_date=str(TODAY), done=True).json()[
+        "id"
+    ]
     address = f"/api/activities/{entry}"
-    assert client.patch(address, json={"done": False}).json()["follow_up_state"] == "due_today"
+    assert (
+        client.patch(address, json={"done": False}).json()["follow_up_state"]
+        == "due_today"
+    )
     client.patch(address, json={"done": True})
     cleared = client.patch(address, json={"follow_up_date": None}).json()
     assert (cleared["done"], cleared["follow_up_state"]) == (False, None)
@@ -118,7 +143,12 @@ def test_a2_a_timeline_is_newest_first_by_when_things_happened(client, ada):
         log(client, contact_id=ada, description=text, occurred_at=ago(hours=hours))
     # At the same moment, the last one logged is first
     log(client, contact_id=ada, description="newer still", occurred_at=ago(hours=1))
-    assert descriptions(client, f"contacts/{ada}") == ["newer still", "newest", "middle", "oldest"]
+    assert descriptions(client, f"contacts/{ada}") == [
+        "newer still",
+        "newest",
+        "middle",
+        "oldest",
+    ]
 
 
 def test_a3_a_contacts_timeline_includes_their_deals_entries(client, ada, deal):
@@ -142,7 +172,11 @@ def test_a3_a_contacts_timeline_includes_their_deals_entries(client, ada, deal):
 def test_stage_entries_cannot_be_edited_or_deleted(client, deal):
     client.patch(f"/api/deals/{deal}", json={"stage": "won"})
     entry = client.get(f"/api/deals/{deal}/timeline").json()[0]
-    assert (entry["type"], entry["from_stage"], entry["to_stage"]) == ("stage_change", "new", "won")
+    assert (entry["type"], entry["from_stage"], entry["to_stage"]) == (
+        "stage_change",
+        "new",
+        "won",
+    )
     address = f"/api/activities/{entry['id']}"
     assert client.patch(address, json={"description": "No"}).status_code == 409
     assert client.delete(address).status_code == 409

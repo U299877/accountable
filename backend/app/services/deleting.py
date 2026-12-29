@@ -3,10 +3,9 @@
 The database itself blanks the links to a deleted record and deletes its activities.
 """
 
-from sqlalchemy import Connection
-
 from app.queries import records
 from app.tables import activities, contacts, deals, organizations
+from sqlalchemy import Connection
 
 
 def organization_links(connection: Connection, organization_id: int) -> dict[str, int]:
@@ -15,7 +14,9 @@ def organization_links(connection: Connection, organization_id: int) -> dict[str
         "contacts": records.count(
             connection, contacts, contacts.c.organization_id == organization_id
         ),
-        "deals": records.count(connection, deals, deals.c.organization_id == organization_id),
+        "deals": records.count(
+            connection, deals, deals.c.organization_id == organization_id
+        ),
     }
 
 
@@ -23,7 +24,9 @@ def contact_links(connection: Connection, contact_id: int) -> dict[str, int]:
     """The deals that will be kept, and the activities that will be deleted."""
     return {
         "deals": records.count(connection, deals, deals.c.contact_id == contact_id),
-        "activities": records.count(connection, activities, activities.c.contact_id == contact_id),
+        "activities": records.count(
+            connection, activities, activities.c.contact_id == contact_id
+        ),
     }
 
 

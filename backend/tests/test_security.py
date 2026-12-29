@@ -6,7 +6,9 @@ def test_this_computer_is_allowed(client, host):
     assert client.get("/api/health", headers={"host": host}).status_code == 200
 
 
-@pytest.mark.parametrize("host", ["evil.example", "localhost.evil.example", "192.168.1.20:8000"])
+@pytest.mark.parametrize(
+    "host", ["evil.example", "localhost.evil.example", "192.168.1.20:8000"]
+)
 def test_other_host_names_are_refused(client, host):
     assert client.get("/api/health", headers={"host": host}).status_code == 400
 

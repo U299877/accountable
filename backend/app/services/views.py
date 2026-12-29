@@ -2,14 +2,13 @@
 
 from typing import Any
 
-from sqlalchemy import Connection, or_, select
-
 from app import clock
 from app.errors import RecordNotFound
 from app.queries import lists, records
 from app.services import deleting, figures
 from app.stages import OPEN_STAGES, Stage
 from app.tables import activities, contacts, deals, organizations
+from sqlalchemy import Connection, or_, select
 
 Row = dict[str, Any]
 
@@ -26,7 +25,9 @@ def _deals(rows: list[Row]) -> list[Row]:
         row
         | {
             "late": figures.is_late(row["stage"], row["close_date"], today),
-            "expected_cents": figures.expected_cents(row["value_cents"], row["probability"]),
+            "expected_cents": figures.expected_cents(
+                row["value_cents"], row["probability"]
+            ),
         }
         for row in rows
     ]
@@ -36,7 +37,11 @@ def _entries(rows: list[Row]) -> list[Row]:
     today = clock.today()
     return [
         row
-        | {"follow_up_state": figures.follow_up_state(row["follow_up_date"], row["done"], today)}
+        | {
+            "follow_up_state": figures.follow_up_state(
+                row["follow_up_date"], row["done"], today
+            )
+        }
         for row in rows
     ]
 
@@ -54,11 +59,17 @@ def all_deals(connection: Connection) -> list[Row]:
 
 
 def organization(connection: Connection, organization_id: int) -> Row:
-    row = _only(lists.organization_rows(connection, organizations.c.id == organization_id))
-    linked = _deals(lists.deal_rows(connection, deals.c.organization_id == organization_id))
+    row = _only(
+        lists.organization_rows(connection, organizations.c.id == organization_id)
+    )
+    linked = _deals(
+        lists.deal_rows(connection, deals.c.organization_id == organization_id)
+    )
     won = figures.totals(deal for deal in linked if deal["stage"] == Stage.WON)
     return row | {
-        "contacts": lists.contact_rows(connection, contacts.c.organization_id == organization_id),
+        "contacts": lists.contact_rows(
+            connection, contacts.c.organization_id == organization_id
+        ),
         "deals": linked,
         "won_value_cents": won["value_cents"],
         "links": deleting.organization_links(connection, organization_id),
@@ -86,7 +97,9 @@ def contact_timeline(connection: Connection, contact_id: int) -> list[Row]:
     """The contact's own entries, and those of the deals where they're the main contact."""
     records.get(connection, contacts, contact_id)
     their_deals = select(deals.c.id).where(deals.c.contact_id == contact_id)
-    theirs = or_(activities.c.contact_id == contact_id, activities.c.deal_id.in_(their_deals))
+    theirs = or_(
+        activities.c.contact_id == contact_id, activities.c.deal_id.in_(their_deals)
+    )
     return _entries(lists.entries(connection, theirs))
 
 
@@ -97,7 +110,9 @@ def deal_timeline(connection: Connection, deal_id: int) -> list[Row]:
 
 def pipeline(connection: Connection) -> Row:
     cards = _deals(lists.on_board(connection, clock.today()))
-    columns = {stage: [card for card in cards if card["stage"] == stage] for stage in Stage}
+    columns = {
+        stage: [card for card in cards if card["stage"] == stage] for stage in Stage
+    }
     return {
         "columns": [
             {"stage": stage, **figures.totals(column), "deals": column}

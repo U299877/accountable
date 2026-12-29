@@ -39,9 +39,15 @@ def test_email_and_website_limits(client):
     assert send(client, "contacts", email=f"a{email}").json()["field"] == "email"
     website = f"https://example.com/{'a' * 480}"
     assert send(client, "organizations", website=website).json()["website"] == website
-    assert send(client, "organizations", website=f"{website}a").json()["field"] == "website"
+    assert (
+        send(client, "organizations", website=f"{website}a").json()["field"]
+        == "website"
+    )
     # Adding https:// mustn't take it over the limit
-    assert send(client, "organizations", website=website[8:] + "a").json()["field"] == "website"
+    assert (
+        send(client, "organizations", website=website[8:] + "a").json()["field"]
+        == "website"
+    )
 
 
 @pytest.mark.parametrize("kind", START)
@@ -52,7 +58,10 @@ def test_a_name_is_required(client, kind, name):
     assert response.json() == {"message": "Name is required.", "field": "name"}
 
     added = send(client, kind).json()["id"]
-    assert client.patch(f"/api/{kind}/{added}", json={"name": name}).json()["field"] == "name"
+    assert (
+        client.patch(f"/api/{kind}/{added}", json={"name": name}).json()["field"]
+        == "name"
+    )
 
 
 def test_missing_fields_are_required(client):
@@ -68,7 +77,15 @@ def test_spaces_are_removed_blanks_are_empty_and_names_can_repeat(client):
 
 @pytest.mark.parametrize(
     "email",
-    ["ada", "ada@", "@example.com", "ada@example", "a b@example.com", "a@b@c.com", "a@.com"],
+    [
+        "ada",
+        "ada@",
+        "@example.com",
+        "ada@example",
+        "a b@example.com",
+        "a@b@c.com",
+        "a@.com",
+    ],
 )
 def test_bad_emails(client, email):
     response = send(client, "contacts", email=email)
@@ -164,8 +181,12 @@ def test_other_wrong_input_names_the_field(client, kind, field, value):
 
 
 def test_a_deal_added_as_won_cannot_close_in_the_future(client):
-    assert send(client, "deals", stage="won", close_date="2027-03-11").status_code == 422
-    assert send(client, "deals", stage="won", close_date="2027-03-10").status_code == 201
+    assert (
+        send(client, "deals", stage="won", close_date="2027-03-11").status_code == 422
+    )
+    assert (
+        send(client, "deals", stage="won", close_date="2027-03-10").status_code == 201
+    )
 
 
 def test_unsafe_text_is_kept_as_it_was_typed(client):

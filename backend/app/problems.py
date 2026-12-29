@@ -2,16 +2,19 @@
 
 from typing import Any
 
+from app.errors import Conflict, InvalidInput, RecordNotFound
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.errors import Conflict, InvalidInput, RecordNotFound
-
 NOT_FOUND = "That doesn't exist. It may have been deleted."
 
-LABELS = {"job_title": "Job title", "value_cents": "Value", "occurred_at": "When it happened"}
+LABELS = {
+    "job_title": "Job title",
+    "value_cents": "Value",
+    "occurred_at": "When it happened",
+}
 
 # What to say when a field's value is wrong, beyond being missing or too long.
 WRONG = {
@@ -74,10 +77,14 @@ def add_problem_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(HTTPException)
     def wrong_address(_request: Request, error: HTTPException) -> JSONResponse:
-        message = NOT_FOUND if error.status_code == 404 else "Accountable can't do that here."
+        message = (
+            NOT_FOUND if error.status_code == 404 else "Accountable can't do that here."
+        )
         return problem(error.status_code, message)
 
     # The server also logs the details in the terminal.
     @app.exception_handler(Exception)
     def unexpected(_request: Request, _error: Exception) -> JSONResponse:
-        return problem(500, "Something went wrong in Accountable, and nothing was changed.")
+        return problem(
+            500, "Something went wrong in Accountable, and nothing was changed."
+        )

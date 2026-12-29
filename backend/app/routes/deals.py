@@ -2,11 +2,10 @@
 
 from typing import Any
 
-from fastapi import APIRouter
-
 from app import schemas
 from app.routes.connections import Changing, Reading, RecordPath
-from app.services import deleting, deals, views
+from app.services import deals, deleting, views
+from fastapi import APIRouter
 
 router = APIRouter(prefix="/api/deals", tags=["Deals"])
 
@@ -27,7 +26,9 @@ def get_deal(connection: Reading, deal_id: RecordPath) -> Any:
 
 
 @router.patch("/{deal_id}", response_model=schemas.DealDetails)
-def edit_deal(connection: Changing, deal_id: RecordPath, changes: schemas.DealChanges) -> Any:
+def edit_deal(
+    connection: Changing, deal_id: RecordPath, changes: schemas.DealChanges
+) -> Any:
     deals.edit_deal(connection, deal_id, changes.sent())
     return views.deal(connection, deal_id)
 

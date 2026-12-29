@@ -4,14 +4,13 @@ from collections import Counter
 from datetime import date, time
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import inspect, select
-
 from app import clock, seed
 from app.db import changing, make_engine
 from app.main import app
 from app.queries import records
 from app.tables import activities, contacts, deals, metadata, organizations
+from fastapi.testclient import TestClient
+from sqlalchemy import inspect, select
 from tests.conftest import TODAY
 from tests.helpers import new_deal, new_organization
 
@@ -169,7 +168,13 @@ def test_a_locked_database_is_explained(engine, monkeypatch, capsys):
 
 
 # Ordinary days, and the ends of months and years
-DAYS = [TODAY, date(2027, 12, 31), date(2028, 1, 1), date(2028, 2, 29), date(2027, 5, 1)]
+DAYS = [
+    TODAY,
+    date(2027, 12, 31),
+    date(2028, 1, 1),
+    date(2028, 2, 29),
+    date(2027, 5, 1),
+]
 
 
 @pytest.mark.parametrize("day", DAYS, ids=str)
@@ -179,18 +184,27 @@ def test_the_sample_data_suits_any_day(test_database, set_today, day, at):
     engine = make_engine(test_database)
     seed.prepare(engine)
     with engine.connect() as connection:
-        industries = connection.scalars(select(organizations.c.industry).distinct()).all()
+        industries = connection.scalars(
+            select(organizations.c.industry).distinct()
+        ).all()
         assert len(industries) >= 6
         logged = activities.c.type != "stage_change"
         assert records.count(connection, activities, logged) == 200
-        assert records.count(connection, activities, activities.c.occurred_at > clock.now()) == 0
+        assert (
+            records.count(
+                connection, activities, activities.c.occurred_at > clock.now()
+            )
+            == 0
+        )
         assert records.count(connection, contacts) == 60
         statuses = set(connection.scalars(select(contacts.c.status)))
         assert statuses == {"lead", "qualified", "customer"}
         stages = Counter(connection.scalars(select(deals.c.stage)))
         assert (sum(stages.values()), len(stages)) == (70, 6)
         texts = connection.execute(
-            select(deals.c.contact_id, activities.c.description).join(deals).where(logged)
+            select(deals.c.contact_id, activities.c.description)
+            .join(deals)
+            .where(logged)
         ).all()
         assert len(texts) == len(set(texts))
     engine.dispose()
@@ -226,7 +240,9 @@ def test_the_sample_datas_history_matches_each_deal(new_engine):
         for deal in client.get("/api/deals").json():
             moves = [
                 entry
-                for entry in reversed(client.get(f"/api/deals/{deal['id']}/timeline").json())
+                for entry in reversed(
+                    client.get(f"/api/deals/{deal['id']}/timeline").json()
+                )
                 if entry["type"] == "stage_change"
             ]
             path = ["new"]

@@ -2,10 +2,9 @@
 
 from datetime import date
 
-from sqlalchemy import Connection, bindparam, func, select, update
-
 from app.stages import Stage
 from app.tables import deals
+from sqlalchemy import Connection, bindparam, func, select, update
 
 
 def positions(connection: Connection, stage: Stage) -> dict[int, int]:
@@ -32,7 +31,10 @@ def totals_by_furthest_stage(connection: Connection) -> dict[Stage, tuple[int, i
     """How many deals got as far as each stage and no further, and their value in cents."""
     totals: dict[Stage, tuple[int, int]] = {}
     statement = select(
-        deals.c.stage, deals.c.last_open_stage, func.count(), func.sum(deals.c.value_cents)
+        deals.c.stage,
+        deals.c.last_open_stage,
+        func.count(),
+        func.sum(deals.c.value_cents),
     ).group_by(deals.c.stage, deals.c.last_open_stage)
     for stage, last_open_stage, number, value in connection.execute(statement):
         furthest = Stage.WON if stage == Stage.WON else Stage(last_open_stage)

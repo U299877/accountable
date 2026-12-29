@@ -6,9 +6,8 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, Engine, create_engine, event, false, inspect, update
-
 from app.tables import deals
+from sqlalchemy import Connection, Engine, create_engine, event, false, inspect, update
 
 PROJECT_FILE = Path(__file__).resolve().parents[2] / "pyproject.toml"
 

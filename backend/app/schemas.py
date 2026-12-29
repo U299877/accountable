@@ -8,6 +8,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
+from app.stages import Stage
 from pydantic import (
     AfterValidator,
     AwareDatetime,
@@ -20,8 +21,6 @@ from pydantic import (
     StringConstraints,
     ValidationError,
 )
-
-from app.stages import Stage
 
 # What's typed
 
@@ -45,18 +44,28 @@ def _complete_website(value: str) -> str:
     except ValidationError:
         raise ValueError from None
     named = "." in (url.host or "").strip(".")
-    if not named or url.username or url.password or re.search(r"\s", value) or len(value) > 500:
+    if (
+        not named
+        or url.username
+        or url.password
+        or re.search(r"\s", value)
+        or len(value) > 500
+    ):
         raise ValueError
     return value
 
 
 def _text(max_length: int, min_length: int = 0) -> StringConstraints:
-    return StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length)
+    return StringConstraints(
+        strip_whitespace=True, min_length=min_length, max_length=max_length
+    )
 
 
 # Python lists a type's checks from the inside out, so blank text becomes None first.
 Name = Annotated[str, _text(200, 1)]
-ShortText = Annotated[Annotated[str, _text(200)] | None, BeforeValidator(_blank_is_none)]
+ShortText = Annotated[
+    Annotated[str, _text(200)] | None, BeforeValidator(_blank_is_none)
+]
 Notes = Annotated[Annotated[str, _text(10_000)] | None, BeforeValidator(_blank_is_none)]
 Description = Annotated[str, _text(10_000, 1)]
 Email = Annotated[

@@ -46,7 +46,9 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name=op.f("pk_contacts")),
         sqlite_autoincrement=True,
     )
-    op.create_index("ix_contacts_organization_id", "contacts", ["organization_id"], unique=False)
+    op.create_index(
+        "ix_contacts_organization_id", "contacts", ["organization_id"], unique=False
+    )
 
     op.create_table(
         "deals",
@@ -63,23 +65,33 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.Column("updated_at", sa.DateTime(), nullable=False),
         sa.CheckConstraint(
-            sa.column("stage").not_in(["won", "lost"]) | sa.column("close_date").is_not(None),
+            sa.column("stage").not_in(["won", "lost"])
+            | sa.column("close_date").is_not(None),
             name=op.f("ck_deals_closed_has_date"),
         ),
         sa.CheckConstraint(
-            sa.column("last_open_stage").in_(["new", "qualified", "proposal", "negotiation"]),
+            sa.column("last_open_stage").in_(
+                ["new", "qualified", "proposal", "negotiation"]
+            ),
             name=op.f("ck_deals_last_open_stage"),
         ),
         sa.CheckConstraint(
-            sa.column("stage").in_(["new", "qualified", "proposal", "negotiation", "won", "lost"]),
+            sa.column("stage").in_(
+                ["new", "qualified", "proposal", "negotiation", "won", "lost"]
+            ),
             name=op.f("ck_deals_stage"),
         ),
         sa.CheckConstraint(
             sa.column("probability").between(0, 100), name=op.f("ck_deals_probability")
         ),
-        sa.CheckConstraint(sa.column("value_cents") >= 0, name=op.f("ck_deals_value_cents")),
+        sa.CheckConstraint(
+            sa.column("value_cents") >= 0, name=op.f("ck_deals_value_cents")
+        ),
         sa.ForeignKeyConstraint(
-            ["contact_id"], ["contacts.id"], name=op.f("fk_deals_contact_id"), ondelete="SET NULL"
+            ["contact_id"],
+            ["contacts.id"],
+            name=op.f("fk_deals_contact_id"),
+            ondelete="SET NULL",
         ),
         sa.ForeignKeyConstraint(
             ["organization_id"],
@@ -91,7 +103,9 @@ def upgrade() -> None:
         sqlite_autoincrement=True,
     )
     op.create_index("ix_deals_contact_id", "deals", ["contact_id"], unique=False)
-    op.create_index("ix_deals_organization_id", "deals", ["organization_id"], unique=False)
+    op.create_index(
+        "ix_deals_organization_id", "deals", ["organization_id"], unique=False
+    )
     op.create_index("ix_deals_stage", "deals", ["stage"], unique=False)
 
     op.create_table(
@@ -117,7 +131,8 @@ def upgrade() -> None:
             name=op.f("ck_activities_one_owner"),
         ),
         sa.CheckConstraint(
-            sa.column("done").is_(sa.false()) | sa.column("follow_up_date").is_not(None),
+            sa.column("done").is_(sa.false())
+            | sa.column("follow_up_date").is_not(None),
             name=op.f("ck_activities_done_needs_follow_up"),
         ),
         sa.ForeignKeyConstraint(
@@ -127,12 +142,17 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
-            ["deal_id"], ["deals.id"], name=op.f("fk_activities_deal_id"), ondelete="CASCADE"
+            ["deal_id"],
+            ["deals.id"],
+            name=op.f("fk_activities_deal_id"),
+            ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_activities")),
         sqlite_autoincrement=True,
     )
-    op.create_index("ix_activities_contact_id", "activities", ["contact_id"], unique=False)
+    op.create_index(
+        "ix_activities_contact_id", "activities", ["contact_id"], unique=False
+    )
     op.create_index("ix_activities_deal_id", "activities", ["deal_id"], unique=False)
 
 
